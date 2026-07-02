@@ -1,6 +1,7 @@
 # Llamafu
 
 [![pub package](https://img.shields.io/pub/v/llamafu.svg)](https://pub.dev/packages/llamafu)
+[![pub likes](https://img.shields.io/pub/likes/llamafu)](https://pub.dev/packages/llamafu)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-lightgrey.svg)](https://flutter.dev)
 [![Dart 3](https://img.shields.io/badge/Dart-3.1+-00B4AB.svg)](https://dart.dev)
@@ -8,6 +9,10 @@
 [![llama.cpp](https://img.shields.io/badge/powered%20by-llama.cpp-orange.svg)](https://github.com/ggerganov/llama.cpp)
 
 **Run AI models directly on mobile devices. No cloud. No latency. Complete privacy.**
+
+Llamafu runs LLMs entirely on-device — no cloud, no latency, complete privacy — with vision, tool-calling, and streaming powered by llama.cpp over Dart FFI.
+
+**[Website](https://llamafu.cognisoc.com)** · **[Docs](https://docs.cognisoc.com/llamafu/)** · **[pub.dev](https://pub.dev/packages/llamafu)**
 
 Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggerganov/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
 
@@ -379,3 +384,20 @@ Built on the shoulders of giants:
 
 - [llama.cpp](https://github.com/ggerganov/llama.cpp) — The inference engine that makes this possible
 - [ggml](https://github.com/ggerganov/ggml) — Tensor library for efficient ML computation
+
+---
+
+## Part of the Cognisoc stack
+
+**[Cognisoc](https://www.cognisoc.com)** builds open-source LLM inference for every language and every device — *LLM inference, everywhere.* This project is one of six:
+
+| Project | Language | What it does |
+|---|---|---|
+| [mullama](https://github.com/cognisoc/mullama) | Python · Node · Go · PHP · Rust · C | Local LLM runtime & server, drop-in Ollama alternative |
+| [unillm](https://github.com/cognisoc/unillm) | Rust | Modular inference runtime, 47 architectures |
+| **llamafu** *(this project)* | Dart / Flutter | On-device inference for mobile apps |
+| [llmdot](https://github.com/cognisoc/llmdot) | C# / .NET | Local GGUF inference for the .NET ecosystem |
+| [cllm](https://github.com/cognisoc/cllm) | C | Bare-metal unikernel — boots straight into inference |
+| [zigllm](https://github.com/cognisoc/zigllm) | Zig | Learn LLMs by building one, from tensors to text |
+
+🌐 [cognisoc.com](https://www.cognisoc.com) · 📚 [docs.cognisoc.com](https://docs.cognisoc.com) · 🐙 [github.com/cognisoc](https://github.com/cognisoc)
