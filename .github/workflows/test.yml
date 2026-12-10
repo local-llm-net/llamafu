@@ -143,7 +143,7 @@ jobs:
 
     - name: Upload test results
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
         name: cpp-test-results-${{ matrix.os }}-${{ matrix.build-type }}
         path: build/Testing/
@@ -197,7 +197,7 @@ jobs:
         python3 scripts/process_performance_results.py performance_results.json >> $GITHUB_STEP_SUMMARY
 
     - name: Upload performance results
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
         name: performance-results
         path: performance_results.json
