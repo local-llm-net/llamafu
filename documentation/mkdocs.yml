@@ -1,9 +1,9 @@
-site_url: https://docs.cognisoc.com/llamafu/
+site_url: https://docs.local-llm.net/llamafu/
 site_name: Llamafu Documentation
 site_description: Flutter FFI plugin for on-device LLM inference using llama.cpp
 site_author: Llamafu Contributors
-repo_url: https://github.com/cognisoc/llamafu
-repo_name: cognisoc/llamafu
+repo_url: https://github.com/local-llm-net/llamafu
+repo_name: local-llm-net/llamafu
 edit_uri: edit/main/documentation/docs/
 
 theme:

@@ -12,7 +12,7 @@
 
 Llamafu runs LLMs entirely on-device — no cloud, no latency, complete privacy — with vision, tool-calling, and streaming powered by llama.cpp over Dart FFI.
 
-**[Website](https://llamafu.cognisoc.com)** · **[Docs](https://docs.cognisoc.com/llamafu/)** · **[pub.dev](https://pub.dev/packages/llamafu)**
+**[Website](https://llamafu.local-llm.net)** · **[Docs](https://docs.local-llm.net/llamafu/)** · **[pub.dev](https://pub.dev/packages/llamafu)**
 
 Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggerganov/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
 
@@ -387,17 +387,17 @@ Built on the shoulders of giants:
 
 ---
 
-## Part of the Cognisoc stack
+## Part of the local-llm.net stack
 
-**[Cognisoc](https://www.cognisoc.com)** builds open-source LLM inference for every language and every device — *LLM inference, everywhere.* This project is one of six:
+**[local-llm.net](https://www.local-llm.net)** builds open-source LLM inference for every language and every device — *LLM inference, everywhere.* This project is one of six:
 
 | Project | Language | What it does |
 |---|---|---|
-| [mullama](https://github.com/cognisoc/mullama) | Python · Node · Go · PHP · Rust · C | Local LLM runtime & server, drop-in Ollama alternative |
-| [unillm](https://github.com/cognisoc/unillm) | Rust | Modular inference runtime, 47 architectures |
+| [mullama](https://github.com/local-llm-net/mullama) | Python · Node · Go · PHP · Rust · C | Local LLM runtime & server, drop-in Ollama alternative |
+| [unillm](https://github.com/local-llm-net/unillm) | Rust | Modular inference runtime, 47 architectures |
 | **llamafu** *(this project)* | Dart / Flutter | On-device inference for mobile apps |
-| [llmdot](https://github.com/cognisoc/llmdot) | C# / .NET | Local GGUF inference for the .NET ecosystem |
-| [cllm](https://github.com/cognisoc/cllm) | C | Bare-metal unikernel — boots straight into inference |
-| [zigllm](https://github.com/cognisoc/zigllm) | Zig | Learn LLMs by building one, from tensors to text |
+| [llmdot](https://github.com/local-llm-net/llmdot) | C# / .NET | Local GGUF inference for the .NET ecosystem |
+| [cllm](https://github.com/local-llm-net/cllm) | C | Bare-metal unikernel — boots straight into inference |
+| [zigllm](https://github.com/local-llm-net/zigllm) | Zig | Learn LLMs by building one, from tensors to text |
 
-🌐 [cognisoc.com](https://www.cognisoc.com) · 📚 [docs.cognisoc.com](https://docs.cognisoc.com) · 🐙 [github.com/cognisoc](https://github.com/cognisoc)
+🌐 [www.local-llm.net](https://www.local-llm.net) · 📚 [docs.local-llm.net](https://docs.local-llm.net) · 🐙 [github.com/local-llm.net](https://github.com/local-llm.net)

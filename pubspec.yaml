@@ -1,9 +1,9 @@
 name: llamafu
 description: A Flutter package for running language models on device with support for completion, instruct mode, tool calling, streaming, constrained generation, LoRA, and multi-modal inputs (images, audio).
 version: 0.1.0
-homepage: https://github.com/skelf-research/llamafu
-repository: https://github.com/skelf-research/llamafu
-issue_tracker: https://github.com/skelf-research/llamafu/issues
+homepage: https://github.com/local-llm-net/llamafu
+repository: https://github.com/local-llm-net/llamafu
+issue_tracker: https://github.com/local-llm-net/llamafu/issues
 documentation: https://docs.skelfresearch.com/llamafu
 
 environment:
