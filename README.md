@@ -6,15 +6,17 @@
 [![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-lightgrey.svg)](https://flutter.dev)
 [![Dart 3](https://img.shields.io/badge/Dart-3.1+-00B4AB.svg)](https://dart.dev)
 [![Flutter 3](https://img.shields.io/badge/Flutter-3.10+-02569B.svg)](https://flutter.dev)
-[![llama.cpp](https://img.shields.io/badge/powered%20by-llama.cpp-orange.svg)](https://github.com/ggerganov/llama.cpp)
+[![llama.cpp](https://img.shields.io/badge/powered%20by-llama.cpp-orange.svg)](https://github.com/ggml-org/llama.cpp)
 
 **Run AI models directly on mobile devices. No cloud. No latency. Complete privacy.**
 
 Llamafu runs LLMs entirely on-device — no cloud, no latency, complete privacy — with vision, tool-calling, and streaming powered by llama.cpp over Dart FFI.
 
-**[Website](https://llamafu.local-llm.net)** · **[Docs](https://docs.local-llm.net/llamafu/)** · **[pub.dev](https://pub.dev/packages/llamafu)**
+**[Website](https://llamafu.local-llm.net)** · **[Docs](https://docs.local-llm.net/llamafu/)** · **[GitHub](https://github.com/local-llm-net/llamafu)** · **[pub.dev](https://pub.dev/packages/llamafu)**
 
-Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggerganov/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
+Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggml-org/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
+
+[![The llamafu website features page, listing core inference capabilities such as streaming text generation and chat with history](docs/images/llamafu-website-features.png)](https://llamafu.local-llm.net)
 
 ## Why Llamafu?
 
@@ -34,19 +36,19 @@ Llamafu is a Flutter FFI plugin that brings the power of large language models t
 
 **Advanced AI**
 - Vision/multimodal (images, audio) with LLaVA, Qwen2-VL
-- Tool calling / function calling
-- Structured JSON output with schema validation
+- Tool definitions for tool calling / function calling (see [Tool Calling](#tool-calling))
+- Structured output (JSON) via grammar constraints
 - Grammar-constrained generation (GBNF)
 
 **Customization**
 - LoRA adapter loading and hot-swapping
-- Fine-grained sampling controls (temperature, top-k, top-p, penalties)
+- Sampling controls (temperature per call; composable greedy, top-k, top-p, min-p and temperature sampler chains)
 - Configurable context size and threading
 
 **Platform Support**
 - Android (API 21+) and iOS (12.0+)
 - Optimized native code via FFI
-- GPU acceleration where available
+- Optional GPU offload (`useGpu: true`; Metal on iOS)
 
 ## Requirements
 
@@ -57,7 +59,7 @@ Llamafu is a Flutter FFI plugin that brings the power of large language models t
 | Android | API 21+ (Android 5.0), NDK 21+ |
 | iOS | 12.0+, Xcode 14+ |
 
-Models must be in [GGUF format](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md). Quantized versions (Q4_K_M, Q8_0) recommended for mobile.
+Models must be in [GGUF format](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md). Quantized versions (Q4_K_M, Q8_0) recommended for mobile.
 
 ## Installation
 
@@ -126,10 +128,18 @@ final result = await llamafu.complete(
   prompt: 'Write a function to sort an array:',
   maxTokens: 300,
   temperature: 0.7,
-  topK: 40,
-  topP: 0.9,
-  repeatPenalty: 1.1,
 );
+```
+
+### Streaming
+
+```dart
+await for (final token in llamafu.completeStream(
+  prompt: 'Explain on-device AI:',
+  maxTokens: 256,
+)) {
+  stdout.write(token); // import 'dart:io';
+}
 ```
 
 ### Multimodal (Vision)
@@ -189,62 +199,39 @@ final result = await llamafu.completeWithGrammar(
 
 ### Tool Calling
 
-```dart
-// Define tools
-final weatherTool = Tool(
-  name: 'get_weather',
-  description: 'Get weather for a location',
-  parameters: {
-    'type': 'object',
-    'properties': {
-      'location': {'type': 'string'},
-    },
-    'required': ['location'],
-  },
-);
-
-// Generate tool call
-final toolCall = await llamafu.generateToolCall(
-  prompt: "What's the weather in Paris?",
-  tools: [weatherTool],
-);
-
-print(toolCall.name);       // "get_weather"
-print(toolCall.arguments);  // {"location": "Paris"}
-```
-
-### JSON Output
+The Dart package provides typed tool definitions (`Tool`, `ToolBuilder`, `ToolChoice`), a `ToolCall` result type and a `JsonSchemaBuilder`:
 
 ```dart
-// Generate JSON matching a schema
-final result = await llamafu.generateJson(
-  prompt: 'Extract: John is 25 years old',
-  schema: {
-    'type': 'object',
-    'properties': {
-      'name': {'type': 'string'},
-      'age': {'type': 'integer'},
-    },
-    'required': ['name', 'age'],
-  },
-);
+final weatherTool = ToolBuilder('get_weather', 'Get weather for a location')
+    .addString('location', 'City name, e.g. "Paris"', required: true)
+    .build();
 
-print(result);  // {"name": "John", "age": 25}
+print(weatherTool.toJson());
+
+// Parse a tool call the model emitted as JSON (import 'dart:convert')
+final call = ToolCall.fromJson(jsonDecode(output) as Map<String, dynamic>);
+print(call.name);       // get_weather
+print(call.arguments);  // {location: Paris}
 ```
 
-### Tokenization
+> **Note:** Grammar-driven tool-call generation (`llamafu_generate_tool_call`) and schema-to-grammar JSON generation (`llamafu_generate_json`) are implemented in the native C API but are not yet exposed as `Llamafu` methods in Dart. From Dart, use `completeWithGrammar` (above) to guarantee well-formed output. `generateStructured()` is prompt-guided only and does not enforce the schema yet. See [docs/tool-calling.md](docs/tool-calling.md) for the planned API.
+
+### Tokenization, Embeddings and Model Info
 
 ```dart
 // Tokenize
-final tokens = await llamafu.tokenize('Hello world');
+final tokens = llamafu.tokenize('Hello world');
 print('Token count: ${tokens.length}');
 
 // Detokenize
-final text = await llamafu.detokenize(tokens);
+final text = llamafu.detokenize(tokens);
+
+// Embeddings (Float32List)
+final embedding = llamafu.getEmbeddings('Hello world');
 
 // Model info
-final info = await llamafu.getModelInfo();
-print('Vocab: ${info.vocabularySize}');
+final info = llamafu.getModelInfo();
+print('Vocab: ${info.vocabSize}');
 print('Context: ${info.contextLength}');
 ```
 
@@ -261,7 +248,7 @@ Works with any GGUF-format model. Popular choices for mobile:
 
 **Recommended quantizations for mobile:** Q4_K_M (best quality/size), Q4_0 (fastest), Q8_0 (highest quality)
 
-Find models at [Hugging Face](https://huggingface.co/models?library=gguf) or convert your own with [llama.cpp](https://github.com/ggerganov/llama.cpp).
+Find models at [Hugging Face](https://huggingface.co/models?library=gguf) or convert your own with [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
 ---
 
@@ -285,9 +272,9 @@ make test
 **Platform-specific builds:**
 
 ```bash
-make build-android    # Android AAR
-make build-ios        # iOS framework
-make build-local      # Local dev with GPU support
+make build-android    # Android native libraries (NDK)
+make build-ios        # flutter build ios --no-codesign for the example app
+make build-local      # Local dev build with GPU support
 ```
 
 ### Project Structure
@@ -295,8 +282,12 @@ make build-local      # Local dev with GPU support
 ```
 llamafu/
 ├── lib/src/
-│   ├── llamafu_base.dart       # High-level Dart API
-│   └── llamafu_bindings.dart   # FFI bindings (dart:ffi)
+│   ├── llamafu_base.dart       # Core Dart API (Llamafu class)
+│   ├── llamafu_bindings.dart   # FFI bindings (dart:ffi)
+│   ├── chat.dart               # Chat helpers
+│   ├── lora.dart               # LoRA adapter helpers
+│   ├── multimodal.dart         # Vision / audio helpers
+│   └── tool_calling.dart       # Tool and JSON schema types
 ├── android/src/main/cpp/
 │   ├── llamafu.h               # C API header
 │   └── llamafu.cpp             # Native implementation
@@ -341,15 +332,13 @@ llamafu/
 ```dart
 try {
   final result = await llamafu.complete(prompt: input, maxTokens: 200);
-} on LlamafuException catch (e) {
-  switch (e.code) {
-    case LlamafuErrorCode.modelLoadFailed:
-      print('Could not load model: ${e.message}');
-    case LlamafuErrorCode.outOfMemory:
-      print('Not enough memory—try a smaller model or context size');
-    default:
-      print('Error: ${e.message}');
-  }
+} on ArgumentError catch (e) {
+  // Invalid input: bad prompt, maxTokens out of range, missing model file, ...
+  print('Invalid argument: ${e.message}');
+} on Exception catch (e) {
+  // Native failures surface as Exception('Failed to ...: <code>'),
+  // where <code> maps to an ErrorCode (e.g. ErrorCode.fromValue(-3) == ErrorCode.modelLoadFailed)
+  print('Inference failed: $e');
 }
 ```
 
@@ -370,7 +359,8 @@ dart format . && dart analyze
 ## Support
 
 - **Issues:** [GitHub Issues](https://github.com/local-llm-net/llamafu/issues)
-- **Docs:** [docs/](docs/)
+- **Docs:** [docs.local-llm.net/llamafu](https://docs.local-llm.net/llamafu/) · in-repo [docs/](docs/)
+- **Contact:** [contact@local-llm.net](mailto:contact@local-llm.net)
 
 ## License
 
@@ -382,14 +372,14 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 Built on the shoulders of giants:
 
-- [llama.cpp](https://github.com/ggerganov/llama.cpp) — The inference engine that makes this possible
-- [ggml](https://github.com/ggerganov/ggml) — Tensor library for efficient ML computation
+- [llama.cpp](https://github.com/ggml-org/llama.cpp) — The inference engine that makes this possible
+- [ggml](https://github.com/ggml-org/ggml) — Tensor library for efficient ML computation
 
 ---
 
 ## Part of the local-llm.net stack
 
-**[local-llm.net](https://www.local-llm.net)** builds open-source LLM inference for every language and every device — *LLM inference, everywhere.* This project is one of six:
+**[local-llm.net](https://www.local-llm.net)** builds open-source LLM inference for every language and every device — *LLM inference, everywhere.* This project is one of nine:
 
 | Project | Language | What it does |
 |---|---|---|
