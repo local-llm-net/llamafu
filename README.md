@@ -16,7 +16,9 @@ Llamafu runs LLMs entirely on-device — no cloud, no latency, complete privacy 
 
 Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggml-org/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
 
-[![The llamafu website features page, listing core inference capabilities such as streaming text generation and chat with history](docs/images/llamafu-website-features.png)](https://llamafu.local-llm.net)
+![Terminal: llamafu's real-model integration tests loading Qwen2.5 0.5B Instruct (Q4_K_M GGUF) through Dart FFI, printing model info, a benchmark at about 28 tokens/s generation, a chat turn answering "What is 2+2?" with "4", and "All tests passed!"](docs/images/llamafu-real-model-test.png)
+
+*Real run of `test/integration/llamafu_real_model_test.dart` against Qwen2.5 0.5B Instruct on a Linux desktop CPU, using the desktop `libllamafu.so` from a Release CMake build of this repo (llama.cpp log lines omitted).*
 
 ## Why Llamafu?
 
@@ -49,6 +51,8 @@ Llamafu is a Flutter FFI plugin that brings the power of large language models t
 - Android (API 21+) and iOS (12.0+)
 - Optimized native code via FFI
 - Optional GPU offload (`useGpu: true`; Metal on iOS)
+
+[![The llamafu website features page, listing core inference capabilities such as streaming text generation and chat with history](docs/images/llamafu-website-features.png)](https://llamafu.local-llm.net/features)
 
 ## Requirements
 
@@ -268,6 +272,8 @@ make setup
 make build
 make test
 ```
+
+![Terminal: flutter test running the comprehensive Dart test suite, ending with "+53: All tests passed!"](docs/images/llamafu-unit-tests.png)
 
 **Platform-specific builds:**
 
