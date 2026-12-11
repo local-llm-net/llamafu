@@ -72,7 +72,7 @@ flutter build apk
 ### **After (Simple Setup):**
 ```bash
 # New way - automatic everything
-git clone --recursive https://github.com/your-username/llamafu.git
+git clone --recursive https://github.com/local-llm-net/llamafu.git
 cd llamafu
 flutter build apk  # That's it!
 ```
@@ -149,7 +149,7 @@ endif()
 ### **Initial Setup:**
 ```bash
 # Clone with submodules
-git clone --recursive https://github.com/your-username/llamafu.git
+git clone --recursive https://github.com/local-llm-net/llamafu.git
 cd llamafu
 
 # Build and run

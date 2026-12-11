@@ -49,11 +49,11 @@ flutter precache
 
 ```bash
 # Clone with submodules (recommended)
-git clone --recursive https://github.com/your-org/llamafu.git
+git clone --recursive https://github.com/local-llm-net/llamafu.git
 cd llamafu
 
 # Or clone and initialize submodules separately
-git clone https://github.com/your-org/llamafu.git
+git clone https://github.com/local-llm-net/llamafu.git
 cd llamafu
 git submodule update --init --recursive
 ```

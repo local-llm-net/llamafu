@@ -8,7 +8,7 @@ Llamafu now includes llama.cpp as a git submodule, making setup much simpler:
 
 ```bash
 # Clone the repository with submodules
-git clone --recursive git@github.com:your-username/llamafu.git
+git clone --recursive git@github.com:local-llm-net/llamafu.git
 
 # Or if you already cloned, initialize submodules
 cd llamafu
