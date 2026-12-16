@@ -17,8 +17,9 @@ and LoRA adapters. Powered by llama.cpp for efficient on-device inference.
   s.source           = { :path => '.' }
 
   # Platform requirements
-  s.platform = :ios, '12.0'
-  s.ios.deployment_target = '12.0'
+  # 13.0: llama.cpp/ggml uses std::filesystem, unavailable before iOS 13.
+  s.platform = :ios, '13.0'
+  s.ios.deployment_target = '13.0'
 
   # Swift version (for any Swift glue code)
   s.swift_version = '5.0'

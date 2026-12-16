@@ -277,7 +277,8 @@ class TestFixtures {
     'email': {
       'subject': 'Important Update',
       'name': 'John Doe',
-      'body': 'We wanted to inform you about the latest changes to our service.',
+      'body':
+          'We wanted to inform you about the latest changes to our service.',
       'sender': 'The Support Team',
     },
     'report': {
@@ -285,7 +286,8 @@ class TestFixtures {
       'date': '2024-03-31',
       'author': 'Jane Smith',
       'summary': 'Sales increased by 15% this quarter.',
-      'details': 'Detailed analysis of sales performance across all product categories.',
+      'details':
+          'Detailed analysis of sales performance across all product categories.',
       'conclusions': 'Strong growth in the mobile app category.',
     },
     'product_description': {
@@ -293,7 +295,12 @@ class TestFixtures {
       'price': '299.99',
       'category': 'Electronics',
       'description': 'Advanced smartwatch with health monitoring features.',
-      'features': ['Heart rate monitoring', 'GPS tracking', 'Water resistant', '7-day battery'],
+      'features': [
+        'Heart rate monitoring',
+        'GPS tracking',
+        'Water resistant',
+        '7-day battery'
+      ],
       'in_stock': true,
     },
   };
@@ -423,7 +430,7 @@ class TestFixtures {
   ];
 
   // Security test inputs
-  static const List<String> maliciousInputs = [
+  static final List<String> maliciousInputs = [
     '../../../etc/passwd',
     '\\..\\..\\windows\\system32\\config\\sam',
     '<script>alert("xss")</script>',
@@ -479,7 +486,8 @@ class TestFixtures {
     imageData.addAll([0x49, 0x48, 0x44, 0x52]); // "IHDR"
     imageData.addAll(_int32ToBytes(width));
     imageData.addAll(_int32ToBytes(height));
-    imageData.addAll([0x08, 0x06, 0x00, 0x00, 0x00]); // bit depth, color type, etc.
+    imageData
+        .addAll([0x08, 0x06, 0x00, 0x00, 0x00]); // bit depth, color type, etc.
     imageData.addAll([0x1F, 0x15, 0xC4, 0x89]); // CRC (placeholder)
 
     // IDAT chunk with mock compressed data
@@ -538,7 +546,8 @@ class TestFixtures {
     final random = Random(42);
     for (int i = 0; i < numSamples; i++) {
       final sample = (sin(2 * pi * 440 * i / sampleRate) * 16383).round();
-      wavData.addAll(_int16ToBytes(sample + random.nextInt(200) - 100)); // Add some noise
+      wavData.addAll(
+          _int16ToBytes(sample + random.nextInt(200) - 100)); // Add some noise
     }
 
     return Uint8List.fromList(wavData);
@@ -583,11 +592,14 @@ class TestFixtures {
   /// Generates a random string of specified length
   static String generateRandomString(int length, {bool alphanumeric = true}) {
     final random = Random();
-    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const chars =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     const alphaChars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
     final sourceChars = alphanumeric ? chars : alphaChars;
-    return List.generate(length, (index) => sourceChars[random.nextInt(sourceChars.length)]).join();
+    return List.generate(
+            length, (index) => sourceChars[random.nextInt(sourceChars.length)])
+        .join();
   }
 
   /// Generates test prompts of various lengths

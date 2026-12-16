@@ -49,7 +49,6 @@ class LlamafuTestRunner {
 
       // Generate final report
       _generateFinalReport();
-
     } catch (e) {
       _printError('Test execution failed: $e');
       exit(1);
@@ -63,12 +62,16 @@ class LlamafuTestRunner {
     _printSection('Setting up test environment');
 
     // Ensure Flutter dependencies are installed
-    await _runCommand('flutter', ['pub', 'get'], 'Installing Flutter dependencies');
+    await _runCommand(
+        'flutter', ['pub', 'get'], 'Installing Flutter dependencies');
 
     // Initialize git submodules if needed
-    final result = await _runCommand('git', ['submodule', 'status'], 'Checking git submodules', allowFailure: true);
+    final result = await _runCommand(
+        'git', ['submodule', 'status'], 'Checking git submodules',
+        allowFailure: true);
     if (result.exitCode != 0 || result.stdout.toString().contains('-')) {
-      await _runCommand('git', ['submodule', 'update', '--init', '--recursive'], 'Initializing git submodules');
+      await _runCommand('git', ['submodule', 'update', '--init', '--recursive'],
+          'Initializing git submodules');
     }
 
     // Create test output directory
@@ -81,7 +84,8 @@ class LlamafuTestRunner {
   }
 
   /// Runs Dart/Flutter unit tests
-  Future<void> _runDartTests({bool coverage = false, bool verbose = false}) async {
+  Future<void> _runDartTests(
+      {bool coverage = false, bool verbose = false}) async {
     _printSection('Running Dart/Flutter Tests');
 
     final testFiles = [
@@ -96,7 +100,8 @@ class LlamafuTestRunner {
         if (verbose) args.add('--reporter=expanded');
 
         final testName = testFile.split('/').last.replaceAll('.dart', '');
-        final result = await _runCommand('flutter', args, 'Running $testName', allowFailure: true);
+        final result = await _runCommand('flutter', args, 'Running $testName',
+            allowFailure: true);
         _testResults[testName] = result.exitCode == 0;
 
         if (result.exitCode != 0) {
@@ -120,7 +125,9 @@ class LlamafuTestRunner {
       final args = ['test', perfTestFile];
       if (verbose) args.add('--reporter=expanded');
 
-      final result = await _runCommand('flutter', args, 'Running performance tests', allowFailure: true);
+      final result = await _runCommand(
+          'flutter', args, 'Running performance tests',
+          allowFailure: true);
       _testResults['performance_tests'] = result.exitCode == 0;
 
       if (result.exitCode != 0) {
@@ -149,33 +156,47 @@ class LlamafuTestRunner {
       buildDir.createSync();
 
       // Configure CMake for tests
-      await _runCommand('cmake', [
-        '-B', 'build_test',
-        '-S', '.',
-        '-DBUILD_TESTING=ON',
-        '-DCMAKE_BUILD_TYPE=Debug',
-      ], 'Configuring CMake for tests');
+      await _runCommand(
+          'cmake',
+          [
+            '-B',
+            'build_test',
+            '-S',
+            '.',
+            '-DBUILD_TESTING=ON',
+            '-DCMAKE_BUILD_TYPE=Debug',
+          ],
+          'Configuring CMake for tests');
 
       // Build tests
-      await _runCommand('cmake', [
-        '--build', 'build_test',
-        '--config', 'Debug',
-        '--parallel',
-      ], 'Building native tests');
+      await _runCommand(
+          'cmake',
+          [
+            '--build',
+            'build_test',
+            '--config',
+            'Debug',
+            '--parallel',
+          ],
+          'Building native tests');
 
       // Run tests with CTest
-      final result = await _runCommand('ctest', [
-        '--test-dir', 'build_test',
-        '--output-on-failure',
-        if (verbose) '--verbose',
-      ], 'Running native tests', allowFailure: true);
+      final result = await _runCommand(
+          'ctest',
+          [
+            '--test-dir',
+            'build_test',
+            '--output-on-failure',
+            if (verbose) '--verbose',
+          ],
+          'Running native tests',
+          allowFailure: true);
 
       _testResults['native_tests'] = result.exitCode == 0;
 
       if (result.exitCode != 0) {
         _failedTests.add('native_tests');
       }
-
     } catch (e) {
       _printWarning('Native tests failed to run: $e');
       _testResults['native_tests'] = false;
@@ -192,7 +213,9 @@ class LlamafuTestRunner {
       final args = ['test', 'test/integration/'];
       if (verbose) args.add('--reporter=expanded');
 
-      final result = await _runCommand('flutter', args, 'Running integration tests', allowFailure: true);
+      final result = await _runCommand(
+          'flutter', args, 'Running integration tests',
+          allowFailure: true);
       _testResults['integration_tests'] = result.exitCode == 0;
 
       if (result.exitCode != 0) {
@@ -206,10 +229,16 @@ class LlamafuTestRunner {
     _printSection('Running Security Tests');
 
     // Run security-focused unit tests
-    final args = ['test', 'test/llamafu_comprehensive_test.dart', '--name', 'Security'];
+    final args = [
+      'test',
+      'test/llamafu_comprehensive_test.dart',
+      '--name',
+      'Security'
+    ];
     if (verbose) args.add('--reporter=expanded');
 
-    final result = await _runCommand('flutter', args, 'Running security tests', allowFailure: true);
+    final result = await _runCommand('flutter', args, 'Running security tests',
+        allowFailure: true);
     _testResults['security_tests'] = result.exitCode == 0;
 
     if (result.exitCode != 0) {
@@ -226,17 +255,24 @@ class LlamafuTestRunner {
 
     try {
       // Activate coverage tool
-      await _runCommand('dart', ['pub', 'global', 'activate', 'coverage'], 'Activating coverage tool');
+      await _runCommand('dart', ['pub', 'global', 'activate', 'coverage'],
+          'Activating coverage tool');
 
       // Format coverage
-      await _runCommand('dart', [
-        'pub', 'global', 'run', 'coverage:format_coverage',
-        '--lcov',
-        '--in=coverage',
-        '--out=coverage/lcov.info',
-        '--packages=.dart_tool/package_config.json',
-        '--report-on=lib',
-      ], 'Formatting coverage report');
+      await _runCommand(
+          'dart',
+          [
+            'pub',
+            'global',
+            'run',
+            'coverage:format_coverage',
+            '--lcov',
+            '--in=coverage',
+            '--out=coverage/lcov.info',
+            '--packages=.dart_tool/package_config.json',
+            '--report-on=lib',
+          ],
+          'Formatting coverage report');
 
       _printSuccess('Coverage report generated at coverage/lcov.info');
     } catch (e) {
@@ -248,12 +284,19 @@ class LlamafuTestRunner {
   Future<void> _runSecretsScan() async {
     _printInfo('Running basic secrets scan');
 
+    // Dart's RegExp has no inline `(?i)` flag and a raw single-quoted string
+    // cannot contain `\'`, so use raw triple-quoted strings and
+    // `caseSensitive: false`.
     final suspiciousPatterns = [
-      RegExp(r'(?i)(password|passwd|pwd)\s*[=:]\s*["\'][^"\']+["\']'),
-      RegExp(r'(?i)(api_key|apikey|secret_key)\s*[=:]\s*["\'][^"\']+["\']'),
-      RegExp(r'(?i)(access_token|auth_token)\s*[=:]\s*["\'][^"\']+["\']'),
+      RegExp(r'''(password|passwd|pwd)\s*[=:]\s*["'][^"']+["']''',
+          caseSensitive: false),
+      RegExp(r'''(api_key|apikey|secret_key)\s*[=:]\s*["'][^"']+["']''',
+          caseSensitive: false),
+      RegExp(r'''(access_token|auth_token)\s*[=:]\s*["'][^"']+["']''',
+          caseSensitive: false),
       RegExp(r'-----BEGIN [A-Z]+ PRIVATE KEY-----'),
-      RegExp(r'(?i)(username|user)\s*[=:]\s*["\'][^"\']+["\']'),
+      RegExp(r'''(username|user)\s*[=:]\s*["'][^"']+["']''',
+          caseSensitive: false),
     ];
 
     final dartFiles = Directory('lib')
@@ -295,10 +338,9 @@ class LlamafuTestRunner {
     }
 
     // Clean up temporary test files
-    final tempFiles = Directory.current
-        .listSync()
-        .whereType<File>()
-        .where((file) => file.path.contains('temp_test_') || file.path.contains('.tmp'));
+    final tempFiles = Directory.current.listSync().whereType<File>().where(
+        (file) =>
+            file.path.contains('temp_test_') || file.path.contains('.tmp'));
 
     for (final file in tempFiles) {
       try {
@@ -326,7 +368,8 @@ class LlamafuTestRunner {
     if (_testResults.isNotEmpty) {
       print('\n${_bold}Detailed Results:$_reset');
       for (final entry in _testResults.entries) {
-        final status = entry.value ? '${_green}PASS$_reset' : '${_red}FAIL$_reset';
+        final status =
+            entry.value ? '${_green}PASS$_reset' : '${_red}FAIL$_reset';
         print('  ${entry.key}: $status');
       }
     }
@@ -339,7 +382,8 @@ class LlamafuTestRunner {
     }
 
     final success = failedTests == 0;
-    final overallStatus = success ? '${_green}SUCCESS$_reset' : '${_red}FAILURE$_reset';
+    final overallStatus =
+        success ? '${_green}SUCCESS$_reset' : '${_red}FAILURE$_reset';
     print('\n${_bold}Overall Result: $overallStatus$_reset');
 
     if (!success) {
@@ -384,9 +428,12 @@ class LlamafuTestRunner {
 
   void _printHeader() {
     print('$_bold$_blue');
-    print('╔══════════════════════════════════════════════════════════════════════╗');
-    print('║                         LLAMAFU TEST RUNNER                         ║');
-    print('╚══════════════════════════════════════════════════════════════════════╝');
+    print(
+        '╔══════════════════════════════════════════════════════════════════════╗');
+    print(
+        '║                         LLAMAFU TEST RUNNER                         ║');
+    print(
+        '╚══════════════════════════════════════════════════════════════════════╝');
     print('$_reset');
   }
 

@@ -295,7 +295,8 @@ class Chat {
   }
 
   /// Export history as JSON.
-  List<Map<String, dynamic>> toJson() => _history.map((m) => m.toJson()).toList();
+  List<Map<String, dynamic>> toJson() =>
+      _history.map((m) => m.toJson()).toList();
 
   /// Import history from JSON.
   void fromJson(List<Map<String, dynamic>> json) {

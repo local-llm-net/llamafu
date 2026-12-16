@@ -123,6 +123,8 @@ set(LLAMAFU_SOURCES
 # Add multimodal support for vision models (LLaVA, nanoLLaVA, etc.)
 # Includes CLIP for vision and audio preprocessing for Whisper-style models
 set(MTMD_SOURCES
+    llama.cpp/tools/mtmd/mtmd.cpp
+    llama.cpp/tools/mtmd/mtmd.h
     llama.cpp/tools/mtmd/clip.cpp
     llama.cpp/tools/mtmd/clip.h
     llama.cpp/tools/mtmd/clip-impl.h

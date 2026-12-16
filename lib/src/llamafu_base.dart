@@ -105,7 +105,11 @@ class ImageValidation {
   const ImageValidation({
     this.maxWidth = 4096,
     this.maxHeight = 4096,
-    this.allowedFormats = const [ImageFormat.jpeg, ImageFormat.png, ImageFormat.webp],
+    this.allowedFormats = const [
+      ImageFormat.jpeg,
+      ImageFormat.png,
+      ImageFormat.webp
+    ],
     this.maxFileSizeBytes = 10 * 1024 * 1024,
   });
 }
@@ -725,7 +729,7 @@ class Llamafu {
   /// Throws an exception if initialization fails.
   static Future<Llamafu> init({
     required String modelPath,
-    String? mmprojPath,  // Multi-modal projector path (optional)
+    String? mmprojPath, // Multi-modal projector path (optional)
     int threads = 4,
     int contextSize = 512,
     bool useGpu = false,
@@ -744,7 +748,8 @@ class Llamafu {
     }
 
     if (contextSize < 1 || contextSize > 32768) {
-      throw ArgumentError('Invalid context size: $contextSize (must be 1-32768)');
+      throw ArgumentError(
+          'Invalid context size: $contextSize (must be 1-32768)');
     }
 
     // Check if model file exists and is readable
@@ -756,7 +761,8 @@ class Llamafu {
     if (mmprojPath != null) {
       final mmprojFile = File(mmprojPath);
       if (!await mmprojFile.exists()) {
-        throw ArgumentError('Multi-modal projector file does not exist: $mmprojPath');
+        throw ArgumentError(
+            'Multi-modal projector file does not exist: $mmprojPath');
       }
     }
 
@@ -799,15 +805,18 @@ class Llamafu {
   }) async {
     // Input validation
     if (!_isValidPrompt(prompt)) {
-      throw ArgumentError('Invalid prompt: contains invalid characters or is too long');
+      throw ArgumentError(
+          'Invalid prompt: contains invalid characters or is too long');
     }
 
     if (maxTokens < 1 || maxTokens > Llamafu.maxTokens) {
-      throw ArgumentError('Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
+      throw ArgumentError(
+          'Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
     }
 
     if (!_isValidParameter(temperature, minTemperature, maxTemperature)) {
-      throw ArgumentError('Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
+      throw ArgumentError(
+          'Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
     }
 
     // Allocate and initialize inference parameters
@@ -820,7 +829,8 @@ class Llamafu {
     final outResult = malloc<Pointer<Utf8>>();
 
     // Perform completion
-    final result = _bindings.llamafuComplete(_llamafuInstance, inferParams, outResult);
+    final result =
+        _bindings.llamafuComplete(_llamafuInstance, inferParams, outResult);
 
     // Free inference parameters
     malloc.free(inferParams);
@@ -854,15 +864,18 @@ class Llamafu {
   }) {
     // Input validation
     if (!_isValidPrompt(prompt)) {
-      throw ArgumentError('Invalid prompt: contains invalid characters or is too long');
+      throw ArgumentError(
+          'Invalid prompt: contains invalid characters or is too long');
     }
 
     if (maxTokens < 1 || maxTokens > Llamafu.maxTokens) {
-      throw ArgumentError('Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
+      throw ArgumentError(
+          'Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
     }
 
     if (!_isValidParameter(temperature, minTemperature, maxTemperature)) {
-      throw ArgumentError('Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
+      throw ArgumentError(
+          'Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
     }
 
     final controller = StreamController<String>();
@@ -901,7 +914,8 @@ class Llamafu {
     }
 
     // Use isolateLocal for synchronous callback execution during FFI call
-    nativeCallback = NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
+    nativeCallback =
+        NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
 
     try {
       // Perform streaming completion
@@ -959,11 +973,12 @@ class Llamafu {
     final outResult = malloc<Pointer<Utf8>>();
 
     // Perform completion with grammar constraints
-    final result = _bindings.llamafuCompleteWithGrammar(_llamafuInstance, inferParams, grammarParams, outResult);
+    final result = _bindings.llamafuCompleteWithGrammar(
+        _llamafuInstance, inferParams, grammarParams, outResult);
 
     // Free inference parameters
     malloc.free(inferParams);
-    
+
     // Free grammar parameters
     if (grammarStr != null) malloc.free(grammarParams.ref.grammar_str);
     if (grammarRoot != null) malloc.free(grammarParams.ref.grammar_root);
@@ -1002,15 +1017,18 @@ class Llamafu {
   }) {
     // Input validation
     if (!_isValidPrompt(prompt)) {
-      throw ArgumentError('Invalid prompt: contains invalid characters or is too long');
+      throw ArgumentError(
+          'Invalid prompt: contains invalid characters or is too long');
     }
 
     if (maxTokens < 1 || maxTokens > Llamafu.maxTokens) {
-      throw ArgumentError('Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
+      throw ArgumentError(
+          'Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
     }
 
     if (!_isValidParameter(temperature, minTemperature, maxTemperature)) {
-      throw ArgumentError('Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
+      throw ArgumentError(
+          'Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
     }
 
     final controller = StreamController<String>();
@@ -1058,7 +1076,8 @@ class Llamafu {
     }
 
     // Use isolateLocal for synchronous callback execution during FFI call
-    nativeCallback = NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
+    nativeCallback =
+        NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
 
     try {
       // Perform streaming completion with grammar
@@ -1071,7 +1090,8 @@ class Llamafu {
       );
 
       if (result != 0) {
-        controller.addError(Exception('Streaming completion with grammar failed: $result'));
+        controller.addError(
+            Exception('Streaming completion with grammar failed: $result'));
       }
     } catch (e) {
       controller.addError(e);
@@ -1105,15 +1125,18 @@ class Llamafu {
   }) {
     // Input validation
     if (!_isValidPrompt(prompt)) {
-      throw ArgumentError('Invalid prompt: contains invalid characters or is too long');
+      throw ArgumentError(
+          'Invalid prompt: contains invalid characters or is too long');
     }
 
     if (maxTokens < 1 || maxTokens > Llamafu.maxTokens) {
-      throw ArgumentError('Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
+      throw ArgumentError(
+          'Invalid maxTokens: $maxTokens (must be 1-${Llamafu.maxTokens})');
     }
 
     if (!_isValidParameter(temperature, minTemperature, maxTemperature)) {
-      throw ArgumentError('Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
+      throw ArgumentError(
+          'Invalid temperature: $temperature (must be $minTemperature-$maxTemperature)');
     }
 
     final controller = StreamController<String>();
@@ -1169,7 +1192,8 @@ class Llamafu {
     }
 
     // Use isolateLocal for synchronous callback execution during FFI call
-    nativeCallback = NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
+    nativeCallback =
+        NativeCallable<LlamafuStreamCallbackC>.isolateLocal(onToken);
 
     try {
       // Perform streaming multi-modal completion
@@ -1181,7 +1205,8 @@ class Llamafu {
       );
 
       if (result != 0) {
-        controller.addError(Exception('Multi-modal streaming completion failed: $result'));
+        controller.addError(
+            Exception('Multi-modal streaming completion failed: $result'));
       }
     } catch (e) {
       controller.addError(e);
@@ -1240,7 +1265,8 @@ class Llamafu {
     final outResult = malloc<Pointer<Utf8>>();
 
     // Perform multi-modal completion
-    final result = _bindings.llamafuMultimodalComplete(_llamafuInstance, multimodalParams, outResult);
+    final result = _bindings.llamafuMultimodalComplete(
+        _llamafuInstance, multimodalParams, outResult);
 
     // Free media inputs array
     if (mediaInputs.isNotEmpty) {
@@ -1285,7 +1311,8 @@ class Llamafu {
     final loraPathPtr = loraPath.toNativeUtf8();
     final outAdapter = malloc<Pointer<Void>>();
 
-    final result = _bindings.llamafuLoraAdapterInit(_llamafuInstance, loraPathPtr, outAdapter);
+    final result = _bindings.llamafuLoraAdapterInit(
+        _llamafuInstance, loraPathPtr, outAdapter);
 
     malloc.free(loraPathPtr);
 
@@ -1305,13 +1332,15 @@ class Llamafu {
   /// [scale] is the scaling factor for the adapter (default: 1.0).
   ///
   /// Throws an exception if the LoRA adapter fails to apply.
-  Future<void> applyLoraAdapter(LoraAdapter adapter, {double scale = 1.0}) async {
+  Future<void> applyLoraAdapter(LoraAdapter adapter,
+      {double scale = 1.0}) async {
     // Input validation
     if (!_isValidParameter(scale, -10.0, 10.0)) {
       throw ArgumentError('Invalid LoRA scale: $scale (must be -10.0 to 10.0)');
     }
 
-    final result = _bindings.llamafuLoraAdapterApply(_llamafuInstance, adapter._nativeAdapter, scale);
+    final result = _bindings.llamafuLoraAdapterApply(
+        _llamafuInstance, adapter._nativeAdapter, scale);
     if (result != 0) {
       throw Exception('Failed to apply LoRA adapter: $result');
     }
@@ -1323,7 +1352,8 @@ class Llamafu {
   ///
   /// Throws an exception if the LoRA adapter fails to remove.
   Future<void> removeLoraAdapter(LoraAdapter adapter) async {
-    final result = _bindings.llamafuLoraAdapterRemove(_llamafuInstance, adapter._nativeAdapter);
+    final result = _bindings.llamafuLoraAdapterRemove(
+        _llamafuInstance, adapter._nativeAdapter);
     if (result != 0) {
       throw Exception('Failed to remove LoRA adapter: $result');
     }
@@ -1337,7 +1367,7 @@ class Llamafu {
     if (result != 0) {
       throw Exception('Failed to clear LoRA adapters: $result');
     }
-    
+
     // Free all adapter references
     for (final adapter in _loraAdapters) {
       _bindings.llamafuLoraAdapterFree(adapter._nativeAdapter);
@@ -1353,7 +1383,8 @@ class Llamafu {
   /// Returns a [GrammarSampler] instance that can be used for constrained generation.
   ///
   /// Throws an exception if the grammar sampler fails to initialize.
-  Future<GrammarSampler> createGrammarSampler(String grammarStr, String grammarRoot) async {
+  Future<GrammarSampler> createGrammarSampler(
+      String grammarStr, String grammarRoot) async {
     final grammarStrPtr = grammarStr.toNativeUtf8();
     final grammarRootPtr = grammarRoot.toNativeUtf8();
     final outSampler = malloc<Pointer<Void>>();
@@ -1385,13 +1416,14 @@ class Llamafu {
   /// [parseSpecial] whether to parse special tokens (default: true).
   ///
   /// Returns a list of token IDs.
-  List<int> tokenize(String text, {bool addSpecial = true, bool parseSpecial = true}) {
+  List<int> tokenize(String text,
+      {bool addSpecial = true, bool parseSpecial = true}) {
     final textPtr = text.toNativeUtf8();
     final outTokens = malloc<Pointer<Int32>>();
     final outNTokens = malloc<Int32>();
 
-    final result = _bindings.llamafuTokenize(
-      _llamafuInstance, textPtr, text.length, outTokens, outNTokens, addSpecial, parseSpecial);
+    final result = _bindings.llamafuTokenize(_llamafuInstance, textPtr,
+        text.length, outTokens, outNTokens, addSpecial, parseSpecial);
 
     malloc.free(textPtr);
 
@@ -1418,7 +1450,8 @@ class Llamafu {
   /// [unparseSpecial] whether to unparse special tokens (default: true).
   ///
   /// Returns the detokenized text.
-  String detokenize(List<int> tokens, {bool removeSpecial = true, bool unparseSpecial = true}) {
+  String detokenize(List<int> tokens,
+      {bool removeSpecial = true, bool unparseSpecial = true}) {
     final tokensPtr = malloc<Int32>(tokens.length);
     for (int i = 0; i < tokens.length; i++) {
       tokensPtr[i] = tokens[i];
@@ -1426,8 +1459,8 @@ class Llamafu {
 
     final outText = malloc<Pointer<Utf8>>();
 
-    final result = _bindings.llamafuDetokenize(
-      _llamafuInstance, tokensPtr, tokens.length, outText, removeSpecial, unparseSpecial);
+    final result = _bindings.llamafuDetokenize(_llamafuInstance, tokensPtr,
+        tokens.length, outText, removeSpecial, unparseSpecial);
 
     malloc.free(tokensPtr);
 
@@ -1447,7 +1480,8 @@ class Llamafu {
   String tokenToPiece(int token) {
     final outPiece = malloc<Pointer<Utf8>>();
 
-    final result = _bindings.llamafuTokenToPiece(_llamafuInstance, token, outPiece);
+    final result =
+        _bindings.llamafuTokenToPiece(_llamafuInstance, token, outPiece);
 
     if (result != 0) {
       malloc.free(outPiece);
@@ -1481,7 +1515,8 @@ class Llamafu {
     final outEmbeddings = malloc<Pointer<Float>>();
     final outNEmbd = malloc<Int32>();
 
-    final result = _bindings.llamafuGetEmbeddings(_llamafuInstance, textPtr, outEmbeddings, outNEmbd);
+    final result = _bindings.llamafuGetEmbeddings(
+        _llamafuInstance, textPtr, outEmbeddings, outNEmbd);
 
     malloc.free(textPtr);
 
@@ -1516,11 +1551,12 @@ class Llamafu {
       _bindings.llamafuKvCacheSeqRm(_llamafuInstance, seqId, p0, p1);
 
   /// Copies KV cache from one sequence to another.
-  void kvCacheSeqCp(int seqIdSrc, int seqIdDst, int p0, int p1) =>
-      _bindings.llamafuKvCacheSeqCp(_llamafuInstance, seqIdSrc, seqIdDst, p0, p1);
+  void kvCacheSeqCp(int seqIdSrc, int seqIdDst, int p0, int p1) => _bindings
+      .llamafuKvCacheSeqCp(_llamafuInstance, seqIdSrc, seqIdDst, p0, p1);
 
   /// Keeps only the specified sequence in the KV cache.
-  void kvCacheSeqKeep(int seqId) => _bindings.llamafuKvCacheSeqKeep(_llamafuInstance, seqId);
+  void kvCacheSeqKeep(int seqId) =>
+      _bindings.llamafuKvCacheSeqKeep(_llamafuInstance, seqId);
 
   // ==========================================================================
   // STATE MANAGEMENT
@@ -1581,7 +1617,9 @@ class Llamafu {
       numHeads: outInfo.ref.n_head,
       numKvHeads: outInfo.ref.n_head_kv,
       name: outInfo.ref.name != nullptr ? outInfo.ref.name.toDartString() : '',
-      architecture: outInfo.ref.architecture != nullptr ? outInfo.ref.architecture.toDartString() : '',
+      architecture: outInfo.ref.architecture != nullptr
+          ? outInfo.ref.architecture.toDartString()
+          : '',
       numParams: outInfo.ref.n_params,
       sizeBytes: outInfo.ref.size_bytes,
       supportsEmbeddings: outInfo.ref.supports_embeddings,
@@ -1651,7 +1689,7 @@ class Llamafu {
   /// Sets the number of threads for inference.
   void setThreads(int nThreads, {int? nThreadsBatch}) {
     final result = _bindings.llamafuSetNThreads(
-      _llamafuInstance, nThreads, nThreadsBatch ?? nThreads);
+        _llamafuInstance, nThreads, nThreadsBatch ?? nThreads);
     if (result != 0) {
       throw Exception('Failed to set threads: $result');
     }
@@ -1660,7 +1698,8 @@ class Llamafu {
   /// Benchmarks the model.
   BenchmarkResult benchmark({int nThreads = 4, int nPredict = 128}) {
     final outResult = malloc<LlamafuBenchResultStruct>();
-    final result = _bindings.llamafuBenchModel(_llamafuInstance, nThreads, nPredict, outResult);
+    final result = _bindings.llamafuBenchModel(
+        _llamafuInstance, nThreads, nPredict, outResult);
 
     if (result != 0) {
       malloc.free(outResult);
@@ -1692,7 +1731,7 @@ class Llamafu {
     final outConfidence = malloc<Float>();
 
     final result = _bindings.llamafuDetectLanguage(
-      _llamafuInstance, textPtr, outLanguageCode, outConfidence);
+        _llamafuInstance, textPtr, outLanguageCode, outConfidence);
 
     malloc.free(textPtr);
 
@@ -1722,7 +1761,7 @@ class Llamafu {
     final outNeutral = malloc<Float>();
 
     final result = _bindings.llamafuAnalyzeSentiment(
-      _llamafuInstance, textPtr, outPositive, outNegative, outNeutral);
+        _llamafuInstance, textPtr, outPositive, outNegative, outNeutral);
 
     malloc.free(textPtr);
 
@@ -1752,7 +1791,7 @@ class Llamafu {
     final outKeywordsJson = malloc<Pointer<Utf8>>();
 
     final result = _bindings.llamafuExtractKeywords(
-      _llamafuInstance, textPtr, maxKeywords, outKeywordsJson);
+        _llamafuInstance, textPtr, maxKeywords, outKeywordsJson);
 
     malloc.free(textPtr);
 
@@ -1775,7 +1814,7 @@ class Llamafu {
     final outSummary = malloc<Pointer<Utf8>>();
 
     final result = _bindings.llamafuTextSummarize(
-      _llamafuInstance, textPtr, maxLength, stylePtr, outSummary);
+        _llamafuInstance, textPtr, maxLength, stylePtr, outSummary);
 
     malloc.free(textPtr);
     malloc.free(stylePtr);
@@ -1797,7 +1836,8 @@ class Llamafu {
   // ==========================================================================
 
   /// Generates structured output based on a schema.
-  String generateStructured(String prompt, {
+  String generateStructured(
+    String prompt, {
     OutputFormat format = OutputFormat.json,
     String? schema,
     bool strictValidation = false,
@@ -1817,7 +1857,7 @@ class Llamafu {
     final outResult = malloc<Pointer<Utf8>>();
 
     final result = _bindings.llamafuGenerateStructured(
-      _llamafuInstance, promptPtr, outConfig, outResult);
+        _llamafuInstance, promptPtr, outConfig, outResult);
 
     malloc.free(promptPtr);
     if (schema != null) malloc.free(outConfig.ref.schema);
@@ -1843,7 +1883,7 @@ class Llamafu {
     final outErrorMessage = malloc<Pointer<Utf8>>();
 
     final result = _bindings.llamafuValidateJsonSchema(
-      jsonPtr, schemaPtr, outIsValid, outErrorMessage);
+        jsonPtr, schemaPtr, outIsValid, outErrorMessage);
 
     malloc.free(jsonPtr);
     malloc.free(schemaPtr);
@@ -1871,7 +1911,8 @@ class Llamafu {
   }
 
   /// Applies a chat template to messages.
-  String applyChatTemplate(String template, List<String> messages, {bool addAssistant = true}) {
+  String applyChatTemplate(String template, List<String> messages,
+      {bool addAssistant = true}) {
     final tmplPtr = template.toNativeUtf8();
     final messagesArray = malloc<Pointer<Utf8>>(messages.length);
 
@@ -1881,8 +1922,8 @@ class Llamafu {
 
     final outFormatted = malloc<Pointer<Utf8>>();
 
-    final result = _bindings.llamafuChatApplyTemplate(
-      _llamafuInstance, tmplPtr, messagesArray, messages.length, addAssistant, outFormatted);
+    final result = _bindings.llamafuChatApplyTemplate(_llamafuInstance, tmplPtr,
+        messagesArray, messages.length, addAssistant, outFormatted);
 
     malloc.free(tmplPtr);
     for (int i = 0; i < messages.length; i++) {
@@ -2007,7 +2048,7 @@ class Llamafu {
     final outSession = malloc<Pointer<Void>>();
 
     final result = _bindings.llamafuChatSessionCreate(
-      _llamafuInstance, systemPromptPtr, outSession);
+        _llamafuInstance, systemPromptPtr, outSession);
 
     if (systemPrompt != null) malloc.free(systemPromptPtr);
 
@@ -2067,7 +2108,8 @@ class Llamafu {
 
     final outResult = malloc<LlamafuImageProcessResultStruct>();
 
-    final result = _bindings.llamafuImageProcess(_llamafuInstance, inputStruct, outResult);
+    final result =
+        _bindings.llamafuImageProcess(_llamafuInstance, inputStruct, outResult);
 
     malloc.free(inputStruct.ref.data);
     malloc.free(inputStruct);
@@ -2098,7 +2140,8 @@ class Llamafu {
   }
 
   /// Converts an image to base64 encoding.
-  String imageToBase64(MediaInput input, {ImageFormat format = ImageFormat.png}) {
+  String imageToBase64(MediaInput input,
+      {ImageFormat format = ImageFormat.png}) {
     final inputStruct = malloc<LlamafuMediaInput>();
     inputStruct.ref.type = input.type.index;
     inputStruct.ref.data = input.data.toNativeUtf8();
@@ -2106,7 +2149,8 @@ class Llamafu {
 
     final outBase64 = malloc<Pointer<Utf8>>();
 
-    final result = _bindings.llamafuImageToBase64(inputStruct, format.index, outBase64);
+    final result =
+        _bindings.llamafuImageToBase64(inputStruct, format.index, outBase64);
 
     malloc.free(inputStruct.ref.data);
     malloc.free(inputStruct);
@@ -2136,7 +2180,8 @@ class Llamafu {
 
     final outResult = malloc<LlamafuAudioProcessResultStruct>();
 
-    final result = _bindings.llamafuAudioProcess(_llamafuInstance, inputStruct, outResult);
+    final result =
+        _bindings.llamafuAudioProcess(_llamafuInstance, inputStruct, outResult);
 
     malloc.free(inputStruct.ref.data);
     malloc.free(inputStruct);
@@ -2168,7 +2213,8 @@ class Llamafu {
   }
 
   /// Resamples audio to a target sample rate.
-  Float32List resampleAudio(Float32List samples, int inputRate, int targetRate) {
+  Float32List resampleAudio(
+      Float32List samples, int inputRate, int targetRate) {
     final inputPtr = malloc<Float>(samples.length);
     for (int i = 0; i < samples.length; i++) {
       inputPtr[i] = samples[i];
@@ -2177,8 +2223,8 @@ class Llamafu {
     final outSamples = malloc<Pointer<Float>>();
     final outNSamples = malloc<IntPtr>();
 
-    final result = _bindings.llamafuAudioResample(
-      inputPtr, samples.length, inputRate, targetRate, outSamples, outNSamples);
+    final result = _bindings.llamafuAudioResample(inputPtr, samples.length,
+        inputRate, targetRate, outSamples, outNSamples);
 
     malloc.free(inputPtr);
 
@@ -2210,7 +2256,7 @@ class Llamafu {
     final outInfo = malloc<LlamafuLoraAdapterInfoStruct>();
 
     final result = _bindings.llamafuGetLoraAdapterInfo(
-      _llamafuInstance, adapter._nativeAdapter, outInfo);
+        _llamafuInstance, adapter._nativeAdapter, outInfo);
 
     if (result != 0) {
       malloc.free(outInfo);
@@ -2219,7 +2265,9 @@ class Llamafu {
 
     final info = LoraAdapterInfo(
       name: outInfo.ref.name != nullptr ? outInfo.ref.name.toDartString() : '',
-      filePath: outInfo.ref.file_path != nullptr ? outInfo.ref.file_path.toDartString() : '',
+      filePath: outInfo.ref.file_path != nullptr
+          ? outInfo.ref.file_path.toDartString()
+          : '',
       scale: outInfo.ref.scale,
       isActive: outInfo.ref.is_active,
     );
@@ -2239,7 +2287,7 @@ class Llamafu {
     final outErrorMessage = malloc<Pointer<Utf8>>();
 
     final result = _bindings.llamafuValidateLoraCompatibility(
-      _llamafuInstance, pathPtr, outIsCompatible, outErrorMessage);
+        _llamafuInstance, pathPtr, outIsCompatible, outErrorMessage);
 
     malloc.free(pathPtr);
 
@@ -2275,13 +2323,13 @@ class Llamafu {
       _bindings.llamafuLoraAdapterFree(adapter._nativeAdapter);
     }
     _loraAdapters.clear();
-    
+
     // Free all grammar samplers
     for (final sampler in _grammarSamplers) {
       _bindings.llamafuGrammarSamplerFree(sampler._nativeSampler);
     }
     _grammarSamplers.clear();
-    
+
     _bindings.llamafuFree(_llamafuInstance);
     malloc.free(_modelParams);
   }
@@ -2472,7 +2520,8 @@ class PerfStats {
     required this.evalTokens,
   });
 
-  double get promptSpeedTps => promptTokens > 0 ? (promptTokens / promptEvalMs * 1000) : 0;
+  double get promptSpeedTps =>
+      promptTokens > 0 ? (promptTokens / promptEvalMs * 1000) : 0;
   double get evalSpeedTps => evalTokens > 0 ? (evalTokens / evalMs * 1000) : 0;
 }
 
@@ -2573,7 +2622,8 @@ class Sampler {
   void reset() => _bindings.llamafuSamplerReset(_nativeSampler);
 
   /// Accepts a token, updating internal state.
-  void accept(int token) => _bindings.llamafuSamplerAccept(_nativeSampler, token);
+  void accept(int token) =>
+      _bindings.llamafuSamplerAccept(_nativeSampler, token);
 
   /// Disposes of the sampler.
   /// Note: If this sampler was added to a chain, dispose is a no-op
@@ -2672,7 +2722,7 @@ class ChatSession {
     }
 
     final result = _bindings.llamafuChatSessionComplete(
-      _nativeSession, messagePtr, mediaArray ?? nullptr, nMedia, outResponse);
+        _nativeSession, messagePtr, mediaArray ?? nullptr, nMedia, outResponse);
 
     malloc.free(messagePtr);
     if (mediaArray != null) {
@@ -2698,7 +2748,8 @@ class ChatSession {
   String getHistory() {
     final outHistory = malloc<Pointer<Utf8>>();
 
-    final result = _bindings.llamafuChatSessionGetHistory(_nativeSession, outHistory);
+    final result =
+        _bindings.llamafuChatSessionGetHistory(_nativeSession, outHistory);
 
     if (result != 0) {
       malloc.free(outHistory);
