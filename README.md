@@ -12,7 +12,7 @@
 
 Llamafu runs LLMs entirely on-device — no cloud, no latency, complete privacy — with vision, tool-calling, and streaming powered by llama.cpp over Dart FFI.
 
-**[Website](https://llamafu.local-llm.net)** · **[Docs](https://docs.local-llm.net/llamafu/)** · **[GitHub](https://github.com/local-llm-net/llamafu)** · **[pub.dev](https://pub.dev/packages/llamafu)**
+**[Docs](https://github.com/local-llm-net/llamafu/tree/main/documentation/docs)** · **[GitHub](https://github.com/local-llm-net/llamafu)** · **[pub.dev](https://pub.dev/packages/llamafu)** · [local-llm.net](https://www.local-llm.net) (project site and hosted docs coming soon)
 
 Llamafu is a Flutter FFI plugin that brings the power of large language models to your mobile apps. Built on [llama.cpp](https://github.com/ggml-org/llama.cpp), it delivers high-performance inference with support for text generation, vision, tool calling, and more—all running locally on the device.
 
@@ -28,6 +28,14 @@ Llamafu is a Flutter FFI plugin that brings the power of large language models t
 | **Privacy First** | Data never leaves the device |
 | **Low Latency** | No round-trip to cloud servers |
 | **Cost Effective** | No per-token API charges |
+
+### Alternatives
+
+[fllama](https://github.com/Telosnex/fllama) and [llama_cpp_dart](https://pub.dev/packages/llama_cpp_dart) also bring
+llama.cpp to Dart and Flutter. Google's [MediaPipe LLM Inference API](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference)
+is an on-device runtime for Android, iOS and the web that uses its own model bundles rather than GGUF. Llamafu runs
+GGUF files through llama.cpp over Dart FFI, with vision models, GBNF grammars, LoRA hot-swapping and embeddings in one
+package.
 
 ## Features
 
@@ -52,7 +60,7 @@ Llamafu is a Flutter FFI plugin that brings the power of large language models t
 - Optimized native code via FFI
 - Optional GPU offload (`useGpu: true`; Metal on iOS)
 
-[![The llamafu website features page, listing core inference capabilities such as streaming text generation and chat with history](docs/images/llamafu-website-features.png)](https://llamafu.local-llm.net/features)
+[![The llamafu website features page, listing core inference capabilities such as streaming text generation and chat with history](docs/images/llamafu-website-features.png)](https://github.com/local-llm-net/llamafu/tree/main/documentation/docs)
 
 ## Requirements
 
@@ -365,7 +373,7 @@ dart format . && dart analyze
 ## Support
 
 - **Issues:** [GitHub Issues](https://github.com/local-llm-net/llamafu/issues)
-- **Docs:** [docs.local-llm.net/llamafu](https://docs.local-llm.net/llamafu/) · in-repo [docs/](docs/)
+- **Docs:** [documentation/docs](https://github.com/local-llm-net/llamafu/tree/main/documentation/docs) · in-repo [docs/](docs/) (hosted docs at docs.local-llm.net coming soon)
 - **Contact:** [contact@local-llm.net](mailto:contact@local-llm.net)
 
 ## License
@@ -381,6 +389,20 @@ Built on the shoulders of giants:
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) — The inference engine that makes this possible
 - [ggml](https://github.com/ggml-org/ggml) — Tensor library for efficient ML computation
 
+## Which local-llm.net project should I use?
+
+| If you want to... | Use |
+|---|---|
+| Run local models today: a production server and in-process bindings, backed by llama.cpp | [mullama](https://github.com/local-llm-net/mullama) |
+| Run many model architectures in pure Rust | [unillm](https://github.com/local-llm-net/unillm) |
+| Understand GPU serving, with every inference step an inspectable micro-op | [rullur](https://github.com/local-llm-net/rullur) |
+| Measure honestly: evaluation methodology and AOT-compiled deployment bundles | [smid](https://github.com/local-llm-net/smid) |
+| Run GGUF models from .NET | [llmdot](https://github.com/local-llm-net/llmdot) |
+| Run models on-device in a Flutter / mobile app | [llamafu](https://github.com/local-llm-net/llamafu) |
+| Use a desktop app to chat with local models and your documents | [clowd](https://github.com/local-llm-net/clowd) |
+| Explore an experiment: LLM inference in a bare-metal unikernel | [cllm](https://github.com/local-llm-net/cllm) |
+| Learn how LLMs work by building one | [zigllm](https://github.com/local-llm-net/zigllm) |
+
 ---
 
 ## Part of the local-llm.net stack
@@ -390,13 +412,13 @@ Built on the shoulders of giants:
 | Project | Language | What it does |
 |---|---|---|
 | [mullama](https://github.com/local-llm-net/mullama) | Python · Node · Go · PHP · Rust · C | Local LLM runtime & server, drop-in Ollama alternative |
-| [unillm](https://github.com/local-llm-net/unillm) | Rust | Modular inference runtime, 47 architectures |
+| [unillm](https://github.com/local-llm-net/unillm) | Rust | Modular pure-Rust inference runtime, 47 architectures implemented (LLaMA validated with real weights) |
 | **llamafu** *(this project)* | Dart / Flutter | On-device inference for mobile apps |
 | [llmdot](https://github.com/local-llm-net/llmdot) | C# / .NET | Local GGUF inference for the .NET ecosystem |
-| [cllm](https://github.com/local-llm-net/cllm) | C | Bare-metal unikernel — boots straight into inference |
+| [cllm](https://github.com/local-llm-net/cllm) | C | Bare-metal unikernel — boots and serves HTTP; linking inference in is in progress |
 | [zigllm](https://github.com/local-llm-net/zigllm) | Zig | Learn LLMs by building one, from tensors to text |
 | [clowd](https://github.com/local-llm-net/clowd) | Rust / Tauri | CPU-first desktop AI assistant with document RAG and MCP tools |
 | [rullur](https://github.com/local-llm-net/rullur) | Rust | Transparent inference engine, every step an inspectable micro-op |
 | [smid](https://github.com/local-llm-net/smid) | Rust | Compile a known LLM deployment into an immutable .smid bundle |
 
-🌐 [www.local-llm.net](https://www.local-llm.net) · 📚 [docs.local-llm.net](https://docs.local-llm.net) · 🐙 [github.com/local-llm-net](https://github.com/local-llm-net)
+🌐 [www.local-llm.net](https://www.local-llm.net) · 📚 docs.local-llm.net (coming soon) · 🐙 [github.com/local-llm-net](https://github.com/local-llm-net)
