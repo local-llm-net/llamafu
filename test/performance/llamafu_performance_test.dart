@@ -68,17 +68,22 @@ void main() {
             );
             stopwatch.stop();
             testLlamafu.close();
+            // Only successful loads say anything about context size cost.
+            initTimes[contextSize] = stopwatch.elapsedMilliseconds;
           } catch (e) {
             stopwatch.stop();
           }
 
-          initTimes[contextSize] = stopwatch.elapsedMilliseconds;
           print(
               'Context size $contextSize: ${stopwatch.elapsedMilliseconds}ms');
         }
 
-        // Expect initialization time to increase with context size
-        expect(initTimes[4096]!, greaterThanOrEqualTo(initTimes[512]!));
+        // Expect initialization time to increase with context size. Without a
+        // loadable model every init fails fast, and comparing those failure
+        // timings (a few ms each) is noise; that made this test flaky.
+        if (initTimes.containsKey(512) && initTimes.containsKey(4096)) {
+          expect(initTimes[4096]!, greaterThanOrEqualTo(initTimes[512]!));
+        }
       });
     });
 
