@@ -1,4 +1,5 @@
 #include "llamafu.h"
+#include "llamafu_sizes.h"
 #include "llama.h"
 #include <stdexcept>
 #include <cstring>
@@ -2735,37 +2736,54 @@ LlamafuError llamafu_image_process(Llamafu llamafu, const LlamafuMediaInput* inp
             return LLAMAFU_ERROR_VISION_PROCESS_FAILED;
         }
 
-        // Get embedding dimensions
-        int32_t n_embd = clip_n_mmproj_embd(llamafu->clip_ctx_vision);
-        out_result->n_embeddings = n_embd;
-        out_result->embeddings = static_cast<float*>(malloc(n_embd * sizeof(float)));
-        
+        // The encoder writes one n_embd-float embedding per output token of
+        // every preprocessed image, so size the buffer from the token count.
+        int64_t n_embd = clip_n_mmproj_embd(llamafu->clip_ctx_vision);
+        int64_t n_tokens = 0;
+        const size_t n_images = clip_image_f32_batch_n_images(img_batch);
+        for (size_t i = 0; i < n_images; ++i) {
+            struct clip_image_f32* img = clip_image_f32_get_img(img_batch, static_cast<int>(i));
+            const int img_tokens = img ? clip_n_output_tokens(llamafu->clip_ctx_vision, img) : 0;
+            if (img_tokens <= 0 || n_tokens > INT32_MAX - img_tokens) {
+                clip_image_u8_free(img_u8);
+                clip_image_f32_batch_free(img_batch);
+                return LLAMAFU_ERROR_VISION_PROCESS_FAILED;
+            }
+            n_tokens += img_tokens;
+        }
+
+        size_t n_floats = 0;
+        if (!llamafu_embedding_float_count(n_tokens, n_embd, &n_floats)) {
+            clip_image_u8_free(img_u8);
+            clip_image_f32_batch_free(img_batch);
+            return LLAMAFU_ERROR_VISION_PROCESS_FAILED;
+        }
+
+        out_result->embeddings = static_cast<float*>(malloc(n_floats * sizeof(float)));
         if (!out_result->embeddings) {
             clip_image_u8_free(img_u8);
             clip_image_f32_batch_free(img_batch);
             return LLAMAFU_ERROR_OUT_OF_MEMORY;
         }
+        out_result->n_embeddings = n_floats;
+        out_result->n_tokens = static_cast<int32_t>(n_tokens);
 
         // Encode image to embeddings
         bool encode_success = clip_image_batch_encode(llamafu->clip_ctx_vision, -1, img_batch, out_result->embeddings);
         if (!encode_success) {
             free(out_result->embeddings);
             out_result->embeddings = nullptr;
+            out_result->n_embeddings = 0;
+            out_result->n_tokens = 0;
             clip_image_u8_free(img_u8);
             clip_image_f32_batch_free(img_batch);
             return LLAMAFU_ERROR_VISION_PROCESS_FAILED;
         }
 
-        // Calculate number of output tokens
-        if (clip_image_f32_batch_n_images(img_batch) > 0) {
-            struct clip_image_f32* first_img = clip_image_f32_get_img(img_batch, 0);
-            out_result->n_tokens = clip_n_output_tokens(llamafu->clip_ctx_vision, first_img);
-        }
-
         // Set processing metadata
         out_result->was_resized = (input->width != required_size || input->height != required_size);
         out_result->was_padded = input->pad_to_square;
-        out_result->memory_used_bytes = n_embd * sizeof(float);
+        out_result->memory_used_bytes = n_floats * sizeof(float);
 
         auto end_time = std::chrono::high_resolution_clock::now();
         auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end_time - start_time);

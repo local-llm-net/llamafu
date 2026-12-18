@@ -334,7 +334,7 @@ typedef struct {
 // Image processing result with metadata
 typedef struct {
     float* embeddings;                      // Processed image embeddings
-    size_t n_embeddings;                    // Number of embedding dimensions
+    size_t n_embeddings;                    // Number of floats in embeddings (n_tokens * embedding size)
     int32_t n_tokens;                       // Number of image tokens generated
 
     // Processed image properties
