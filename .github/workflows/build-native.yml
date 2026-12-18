@@ -59,6 +59,13 @@ jobs:
     strategy:
       matrix:
         abi: [arm64-v8a, armeabi-v7a, x86_64, x86]
+        include:
+          # ggml's llamafile sgemm needs ARMv8 fp16 NEON intrinsics
+          # (vld1q_f16), which 32-bit ARMv7 lacks.
+          - abi: armeabi-v7a
+            extra_args: -DGGML_LLAMAFILE=OFF
+      # Report every leg instead of cancelling the rest on the first failure.
+      fail-fast: false
 
     steps:
     - uses: actions/checkout@v7
@@ -76,16 +83,18 @@ jobs:
       with:
         cmake-version: '3.22.x'
 
+    # API 23 minimum: llama.cpp's llama-mmap.cpp uses posix_madvise(), which
+    # bionic only declares from API 23 (the x86_64 leg failed on android-21).
     - name: Configure CMake for Android
       run: |
         cmake -B build-android-${{ matrix.abi }} \
           -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake \
           -DANDROID_ABI=${{ matrix.abi }} \
-          -DANDROID_PLATFORM=android-21 \
+          -DANDROID_PLATFORM=android-23 \
           -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
           -DLLAMAFU_ENABLE_GPU=ON \
           -DLLAMAFU_ENABLE_CUDA=OFF \
-          -DLLAMAFU_ENABLE_OPENCL=OFF
+          -DLLAMAFU_ENABLE_OPENCL=OFF ${{ matrix.extra_args }}
 
     - name: Build Android
       run: cmake --build build-android-${{ matrix.abi }} --config ${{ env.BUILD_TYPE }} -j$(nproc)
@@ -105,7 +114,7 @@ jobs:
 
   build-ios:
     needs: check-native-sync
-    runs-on: macos-14
+    runs-on: macos-latest  # macos-14 images are retired
     strategy:
       matrix:
         platform: [ios, ios-simulator]
@@ -115,6 +124,7 @@ jobs:
             arch: x86_64
           - platform: ios-simulator
             arch: arm64
+      fail-fast: false
 
     steps:
     - uses: actions/checkout@v7
@@ -126,14 +136,16 @@ jobs:
       with:
         xcode-version: latest-stable
 
+    # iOS 13.0 minimum: ggml uses std::filesystem, which is unavailable
+    # before iOS 13 (matches ios/llamafu.podspec).
     - name: Configure CMake for iOS
       run: |
         if [ "${{ matrix.platform }}" = "ios" ]; then
           SDK="iphoneos"
-          DEPLOYMENT_TARGET="12.0"
+          DEPLOYMENT_TARGET="13.0"
         else
           SDK="iphonesimulator"
-          DEPLOYMENT_TARGET="12.0"
+          DEPLOYMENT_TARGET="13.0"
         fi
 
         cmake -B build-${{ matrix.platform }}-${{ matrix.arch }} \
@@ -166,10 +178,11 @@ jobs:
 
   build-macos:
     needs: check-native-sync
-    runs-on: macos-14
+    runs-on: macos-latest  # macos-14 images are retired
     strategy:
       matrix:
         arch: [arm64, x86_64]
+      fail-fast: false
 
     steps:
     - uses: actions/checkout@v7
@@ -221,6 +234,10 @@ jobs:
           - arch: arm64
             cc: aarch64-linux-gnu-gcc
             cxx: aarch64-linux-gnu-g++
+            # Tell CMake this is a cross build so ggml does not add
+            # -march=native (which the aarch64 cross compiler rejects).
+            cross_args: -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64
+      fail-fast: false
 
     steps:
     - uses: actions/checkout@v7
@@ -244,7 +261,7 @@ jobs:
           -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
           -DLLAMAFU_ENABLE_GPU=ON \
           -DLLAMAFU_ENABLE_CUDA=OFF \
-          -DLLAMAFU_ENABLE_OPENCL=ON
+          -DLLAMAFU_ENABLE_OPENCL=ON ${{ matrix.cross_args }}
 
     - name: Build Linux
       run: cmake --build build-linux-${{ matrix.arch }} --config ${{ env.BUILD_TYPE }} -j$(nproc)
@@ -270,21 +287,21 @@ jobs:
         arch: [x64, x86]
         include:
           - arch: x64
-            generator: "Visual Studio 17 2022"
             platform: "x64"
           - arch: x86
-            generator: "Visual Studio 17 2022"
             platform: "Win32"
+      fail-fast: false
 
     steps:
     - uses: actions/checkout@v7
       with:
         submodules: recursive
 
+    # No -G: windows-latest no longer ships Visual Studio 2022, so let CMake
+    # pick the installed Visual Studio generator.
     - name: Configure CMake for Windows
       run: |
         cmake -B build-windows-${{ matrix.arch }} `
-          -G "${{ matrix.generator }}" `
           -A ${{ matrix.platform }} `
           -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} `
           -DLLAMAFU_ENABLE_GPU=ON `

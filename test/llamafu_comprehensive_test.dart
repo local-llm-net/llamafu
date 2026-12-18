@@ -1,12 +1,9 @@
-import 'dart:io';
 import 'dart:typed_data';
-import 'dart:convert';
 import 'package:test/test.dart';
 import 'package:llamafu/llamafu.dart';
 
 void main() {
   group('Llamafu Comprehensive Test Suite', () {
-
     // =========================================================================
     // CORE FUNCTIONALITY TESTS
     // =========================================================================
@@ -182,7 +179,8 @@ void main() {
       test('JSON output configuration', () {
         final jsonConfig = StructuredOutput(
           format: OutputFormat.json,
-          schema: '{"type": "object", "properties": {"name": {"type": "string"}}}',
+          schema:
+              '{"type": "object", "properties": {"name": {"type": "string"}}}',
           strictValidation: true,
           prettyPrint: true,
         );
@@ -306,7 +304,8 @@ void main() {
       test('Streaming callback configuration', () {
         final callbackConfig = StreamCallbackConfig(
           onTextToken: (token) => print('Token: $token'),
-          onAudioSamples: (samples) => print('Audio: ${samples.length} samples'),
+          onAudioSamples: (samples) =>
+              print('Audio: ${samples.length} samples'),
           onStructuredChunk: (json) => print('JSON: $json'),
           onError: (error) => print('Error: $error'),
         );
@@ -345,7 +344,8 @@ void main() {
         expect(StreamType.values.length, equals(3));
         expect(StreamType.textTokens.toString(), contains('textTokens'));
         expect(StreamType.audioSamples.toString(), contains('audioSamples'));
-        expect(StreamType.structuredChunks.toString(), contains('structuredChunks'));
+        expect(StreamType.structuredChunks.toString(),
+            contains('structuredChunks'));
       });
 
       test('Stream configuration defaults', () {
@@ -413,7 +413,9 @@ void main() {
         expect(
           () {
             final temperature = -0.5;
-            if (temperature < 0.0 || temperature > 2.0 || !temperature.isFinite) {
+            if (temperature < 0.0 ||
+                temperature > 2.0 ||
+                !temperature.isFinite) {
               throw ArgumentError('Invalid temperature');
             }
           },
@@ -423,7 +425,9 @@ void main() {
         expect(
           () {
             final temperature = 3.0;
-            if (temperature < 0.0 || temperature > 2.0 || !temperature.isFinite) {
+            if (temperature < 0.0 ||
+                temperature > 2.0 ||
+                !temperature.isFinite) {
               throw ArgumentError('Invalid temperature');
             }
           },
@@ -435,7 +439,8 @@ void main() {
         // Test grammar streaming validation logic
         expect(
           () {
-            final prompt = String.fromCharCodes(List.filled(200000, 65)); // Too long
+            final prompt =
+                String.fromCharCodes(List.filled(200000, 65)); // Too long
             if (prompt.length > 100000) {
               throw ArgumentError('Prompt too long');
             }
@@ -588,7 +593,10 @@ void main() {
             WorkflowStage.textGeneration,
           ],
           enablePipeline: true,
-          parallelStages: [WorkflowStage.imagePreprocessing, WorkflowStage.audioPreprocessing],
+          parallelStages: [
+            WorkflowStage.imagePreprocessing,
+            WorkflowStage.audioPreprocessing
+          ],
           outputFormat: OutputFormat.json,
         );
 
@@ -775,18 +783,22 @@ void main() {
       });
 
       test('SentimentAnalysis with dominant detection', () {
-        final positive = SentimentAnalysis(positive: 0.8, negative: 0.1, neutral: 0.1);
+        final positive =
+            SentimentAnalysis(positive: 0.8, negative: 0.1, neutral: 0.1);
         expect(positive.dominantSentiment, equals('positive'));
 
-        final negative = SentimentAnalysis(positive: 0.1, negative: 0.8, neutral: 0.1);
+        final negative =
+            SentimentAnalysis(positive: 0.1, negative: 0.8, neutral: 0.1);
         expect(negative.dominantSentiment, equals('negative'));
 
-        final neutral = SentimentAnalysis(positive: 0.1, negative: 0.1, neutral: 0.8);
+        final neutral =
+            SentimentAnalysis(positive: 0.1, negative: 0.1, neutral: 0.8);
         expect(neutral.dominantSentiment, equals('neutral'));
       });
 
       test('JsonValidationResult class structure', () {
-        final validResult = JsonValidationResult(isValid: true, errorMessage: null);
+        final validResult =
+            JsonValidationResult(isValid: true, errorMessage: null);
         expect(validResult.isValid, isTrue);
         expect(validResult.errorMessage, isNull);
 
@@ -807,10 +819,10 @@ void main() {
       test('Input sanitization', () {
         // Test various malicious inputs
         final maliciousInputs = [
-          'Hello\0World',           // Null byte injection
-          'A' * 1000000,            // Buffer overflow attempt
-          '../../../etc/passwd',    // Path traversal
-          '\x01\x02\x03',          // Control characters
+          'Hello\0World', // Null byte injection
+          'A' * 1000000, // Buffer overflow attempt
+          '../../../etc/passwd', // Path traversal
+          '\x01\x02\x03', // Control characters
         ];
 
         for (final input in maliciousInputs) {
@@ -827,9 +839,9 @@ void main() {
           '',
           '/etc/shadow',
           '../../../sensitive_file',
-          'con',        // Windows reserved name
+          'con', // Windows reserved name
           'null\0byte', // Null byte in path
-          'A' * 10000,  // Excessively long path
+          'A' * 10000, // Excessively long path
         ];
 
         for (final path in invalidPaths) {
@@ -845,8 +857,10 @@ void main() {
         // Temperature validation
         expect(() => _validateTemperature(-1.0), throwsA(isA<ArgumentError>()));
         expect(() => _validateTemperature(10.0), throwsA(isA<ArgumentError>()));
-        expect(() => _validateTemperature(double.nan), throwsA(isA<ArgumentError>()));
-        expect(() => _validateTemperature(double.infinity), throwsA(isA<ArgumentError>()));
+        expect(() => _validateTemperature(double.nan),
+            throwsA(isA<ArgumentError>()));
+        expect(() => _validateTemperature(double.infinity),
+            throwsA(isA<ArgumentError>()));
 
         // Thread count validation
         expect(() => _validateThreadCount(-1), throwsA(isA<ArgumentError>()));
@@ -856,7 +870,8 @@ void main() {
         // Context size validation
         expect(() => _validateContextSize(0), throwsA(isA<ArgumentError>()));
         expect(() => _validateContextSize(-1), throwsA(isA<ArgumentError>()));
-        expect(() => _validateContextSize(10000000), throwsA(isA<ArgumentError>()));
+        expect(() => _validateContextSize(10000000),
+            throwsA(isA<ArgumentError>()));
       });
     });
   });
@@ -898,13 +913,28 @@ void _validateFilePath(String path) {
   if (path.contains('..')) {
     throw ArgumentError('File path contains traversal attempt');
   }
-  if (path.startsWith('/etc/') || path.startsWith('/proc/') || path.startsWith('/sys/')) {
+  if (path.startsWith('/etc/') ||
+      path.startsWith('/proc/') ||
+      path.startsWith('/sys/')) {
     throw ArgumentError('Access to system directories not allowed');
   }
   // Check for Windows reserved names
-  final reservedNames = ['con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4', 'lpt1', 'lpt2', 'lpt3'];
+  final reservedNames = [
+    'con',
+    'prn',
+    'aux',
+    'nul',
+    'com1',
+    'com2',
+    'com3',
+    'com4',
+    'lpt1',
+    'lpt2',
+    'lpt3'
+  ];
   final basename = path.split('/').last.split('\\').last.toLowerCase();
-  if (reservedNames.contains(basename) || reservedNames.any((n) => basename.startsWith('$n.'))) {
+  if (reservedNames.contains(basename) ||
+      reservedNames.any((n) => basename.startsWith('$n.'))) {
     throw ArgumentError('File path uses Windows reserved name');
   }
 }

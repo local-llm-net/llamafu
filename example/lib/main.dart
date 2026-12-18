@@ -38,9 +38,12 @@ class _LlamafuExampleHomePageState extends State<LlamafuExampleHomePage> {
   // Text controllers for input fields
   final TextEditingController _modelPathController = TextEditingController();
   final TextEditingController _mmprojPathController = TextEditingController();
-  final TextEditingController _promptController = TextEditingController(text: 'The quick brown fox');
-  final TextEditingController _maxTokensController = TextEditingController(text: '128');
-  final TextEditingController _temperatureController = TextEditingController(text: '0.8');
+  final TextEditingController _promptController =
+      TextEditingController(text: 'The quick brown fox');
+  final TextEditingController _maxTokensController =
+      TextEditingController(text: '128');
+  final TextEditingController _temperatureController =
+      TextEditingController(text: '0.8');
   final TextEditingController _loraPathController = TextEditingController();
 
   @override
@@ -77,7 +80,9 @@ class _LlamafuExampleHomePageState extends State<LlamafuExampleHomePage> {
     try {
       _llamafu = await Llamafu.init(
         modelPath: _modelPathController.text,
-        mmprojPath: _mmprojPathController.text.isNotEmpty ? _mmprojPathController.text : null,
+        mmprojPath: _mmprojPathController.text.isNotEmpty
+            ? _mmprojPathController.text
+            : null,
         threads: 4,
         contextSize: 512,
         useGpu: false,
@@ -158,7 +163,8 @@ class _LlamafuExampleHomePageState extends State<LlamafuExampleHomePage> {
       });
     } on UnimplementedError catch (e) {
       setState(() {
-        _result = 'Streaming not yet implemented: ${e.message}\n\nFalling back to regular completion...';
+        _result =
+            'Streaming not yet implemented: ${e.message}\n\nFalling back to regular completion...';
       });
       // Fall back to regular completion
       await _generateText();
@@ -225,7 +231,8 @@ class _LlamafuExampleHomePageState extends State<LlamafuExampleHomePage> {
     });
 
     try {
-      _loadedLoraAdapter = await _llamafu!.loadLoraAdapter(_loraPathController.text);
+      _loadedLoraAdapter =
+          await _llamafu!.loadLoraAdapter(_loraPathController.text);
       setState(() {
         _result = 'LoRA adapter loaded successfully';
         _isLoading = false;
@@ -391,7 +398,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                   children: [
                     const Text(
                       'Model Configuration',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -405,7 +413,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                     TextField(
                       controller: _mmprojPathController,
                       decoration: const InputDecoration(
-                        labelText: 'Multi-modal Projector Path (.gguf) (optional)',
+                        labelText:
+                            'Multi-modal Projector Path (.gguf) (optional)',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -435,7 +444,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                     children: [
                       const Text(
                         'Generation Parameters',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -467,7 +477,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 labelText: 'Temperature',
                                 border: OutlineInputBorder(),
                               ),
-                              keyboardType: TextInputType.numberWithOptions(decimal: true),
+                              keyboardType: TextInputType.numberWithOptions(
+                                  decimal: true),
                             ),
                           ),
                         ],
@@ -483,7 +494,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Generate Text'),
                           ),
@@ -493,7 +505,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Stream Text'),
                           ),
@@ -503,17 +516,20 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Multi-modal'),
                           ),
                           ElevatedButton(
-                            onPressed: _isLoading ? null : _generateWithJsonGrammar,
+                            onPressed:
+                                _isLoading ? null : _generateWithJsonGrammar,
                             child: _isLoading
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('JSON Grammar'),
                           ),
@@ -533,7 +549,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                     children: [
                       const Text(
                         'LoRA Adapter',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -554,7 +571,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Load LoRA'),
                           ),
@@ -564,7 +582,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Apply LoRA'),
                           ),
@@ -574,7 +593,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   )
                                 : const Text('Remove LoRA'),
                           ),
@@ -595,7 +615,8 @@ ws ::= | \" \" | \"\\n\" [ \\t]{0,20}
                     children: [
                       const Text(
                         'Output',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       Expanded(

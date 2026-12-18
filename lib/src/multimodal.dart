@@ -51,7 +51,8 @@ class Media {
   }
 
   /// Create from base64 string.
-  factory Media.base64(String data, {required MediaType type, String? caption}) {
+  factory Media.base64(String data,
+      {required MediaType type, String? caption}) {
     return Media._(
       type: type,
       source: MediaSource.base64,
@@ -61,7 +62,8 @@ class Media {
   }
 
   /// Create from raw bytes.
-  factory Media.bytes(Uint8List data, {required MediaType type, String? caption}) {
+  factory Media.bytes(Uint8List data,
+      {required MediaType type, String? caption}) {
     return Media._(
       type: type,
       source: MediaSource.bytes,
