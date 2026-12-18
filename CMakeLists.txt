@@ -305,6 +305,14 @@ install(TARGETS llamafu_native
     RUNTIME DESTINATION bin/${PLATFORM_NAME}/${ARCH_NAME}
 )
 
+# Native unit tests (no model or test framework required)
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(llamafu_test_sizes test/native/test_sizes.cpp)
+    target_include_directories(llamafu_test_sizes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/android/src/main/cpp)
+    add_test(NAME llamafu_test_sizes COMMAND llamafu_test_sizes)
+endif()
+
 # Install headers
 install(FILES android/src/main/cpp/llamafu.h
     DESTINATION include

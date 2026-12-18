@@ -135,7 +135,7 @@ jobs:
 
     # No Windows googletest step: there is no `googletest` Chocolatey package,
     # and the CMake build does not compile test/native (ctest runs no gtest
-    # targets on any OS yet).
+    # targets on any OS yet; test/native/test_sizes.cpp is a plain ctest).
 
     - name: Configure CMake
       run: |
@@ -146,7 +146,7 @@ jobs:
 
     - name: Run C++ tests
       working-directory: build
-      run: ctest --output-on-failure --parallel 4
+      run: ctest -C ${{ matrix.build-type }} --output-on-failure --parallel 4
 
     - name: Upload test results
       if: always()
