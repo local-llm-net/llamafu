@@ -30,7 +30,31 @@ env:
   BUILD_TYPE: ${{ github.event.inputs.build_type || 'Release' }}
 
 jobs:
+  check-native-sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Check Android and iOS wrapper copies
+      shell: bash
+      run: |
+        mismatch=0
+        for file in llamafu.cpp llamafu.h; do
+          android="android/src/main/cpp/$file"
+          ios="ios/Classes/$file"
+          if ! cmp -s "$android" "$ios"; then
+            printf '%s\n' "::error file=$android::$file differs between $android and $ios (or a copy is missing). Update both copies to match."
+            mismatch=1
+          fi
+        done
+        exit "$mismatch"
+
   build-android:
+    needs: check-native-sync
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -89,6 +113,7 @@ jobs:
         retention-days: 30
 
   build-ios:
+    needs: check-native-sync
     runs-on: macos-latest  # macos-14 images are retired
     strategy:
       matrix:
@@ -152,6 +177,7 @@ jobs:
         retention-days: 30
 
   build-macos:
+    needs: check-native-sync
     runs-on: macos-latest  # macos-14 images are retired
     strategy:
       matrix:
@@ -196,6 +222,7 @@ jobs:
         retention-days: 30
 
   build-linux:
+    needs: check-native-sync
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -253,6 +280,7 @@ jobs:
         retention-days: 30
 
   build-windows:
+    needs: check-native-sync
     runs-on: windows-latest
     strategy:
       matrix:
