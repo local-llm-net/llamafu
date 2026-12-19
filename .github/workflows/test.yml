@@ -127,7 +127,7 @@ jobs:
       if: matrix.os == 'ubuntu-latest'
       run: |
         sudo apt-get update
-        sudo apt-get install -y build-essential pkg-config libgtest-dev libgmock-dev
+        sudo apt-get install -y build-essential pkg-config libgtest-dev
 
     - name: Setup build tools (macOS)
       if: matrix.os == 'macos-latest'
@@ -135,12 +135,16 @@ jobs:
         brew install googletest pkg-config
 
     # No Windows googletest step: there is no `googletest` Chocolatey package,
-    # and the CMake build does not compile test/native (ctest runs no gtest
-    # targets on any OS yet; test/native/test_sizes.cpp is a plain ctest).
-
+    # so Windows runs only the plain ctest in test/native/test_sizes.cpp.
+    # Linux and macOS also build the GoogleTest suite
+    # (test/native/test_llamafu_native.cpp); LLAMAFU_REQUIRE_GTEST makes
+    # configuration fail if it would be skipped there.
     - name: Configure CMake
+      shell: bash
       run: |
-        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DBUILD_TESTING=ON
+        REQUIRE_GTEST=ON
+        if [ "${{ matrix.os }}" = "windows-latest" ]; then REQUIRE_GTEST=OFF; fi
+        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build-type }} -DBUILD_TESTING=ON -DLLAMAFU_REQUIRE_GTEST=$REQUIRE_GTEST
 
     - name: Build native library
       run: cmake --build build --config ${{ matrix.build-type }} --parallel
