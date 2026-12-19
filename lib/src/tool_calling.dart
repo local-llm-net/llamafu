@@ -19,10 +19,10 @@ class Tool {
 
   /// Convert to JSON representation.
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'description': description,
-        'parameters': parameters,
-      };
+    'name': name,
+    'description': description,
+    'parameters': parameters,
+  };
 
   @override
   String toString() => 'Tool($name)';
@@ -48,20 +48,37 @@ class ToolCall {
   /// Create from JSON map.
   factory ToolCall.fromJson(Map<String, dynamic> json) {
     return ToolCall(
-      id: json['id'] as String? ?? 'call_${DateTime.now().millisecondsSinceEpoch}',
+      id:
+          json['id'] as String? ??
+          'call_${DateTime.now().millisecondsSinceEpoch}',
       name: json['name'] as String,
-      arguments: json['arguments'] is String
-          ? jsonDecode(json['arguments'] as String) as Map<String, dynamic>
-          : json['arguments'] as Map<String, dynamic>,
+      arguments: _parseArguments(json['arguments']),
     );
+  }
+
+  /// Parse tool call arguments, which may arrive as a JSON string
+  /// or as an already-decoded map.
+  static Map<String, dynamic> _parseArguments(dynamic arguments) {
+    if (arguments is String) {
+      try {
+        return jsonDecode(arguments) as Map<String, dynamic>;
+      } on FormatException catch (e) {
+        throw FormatException(
+          'Invalid JSON in tool call arguments: ${e.message}',
+          e.source,
+          e.offset,
+        );
+      }
+    }
+    return arguments as Map<String, dynamic>;
   }
 
   /// Convert to JSON representation.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'arguments': arguments,
-      };
+    'id': id,
+    'name': name,
+    'arguments': arguments,
+  };
 
   @override
   String toString() => 'ToolCall($name, $arguments)';
@@ -90,24 +107,18 @@ class ToolChoice {
   const ToolChoice._({required this.type, this.toolName});
 
   /// Let the model decide whether to call tools.
-  const ToolChoice.auto()
-      : type = ToolChoiceType.auto,
-        toolName = null;
+  const ToolChoice.auto() : type = ToolChoiceType.auto, toolName = null;
 
   /// Never call tools.
-  const ToolChoice.none()
-      : type = ToolChoiceType.none,
-        toolName = null;
+  const ToolChoice.none() : type = ToolChoiceType.none, toolName = null;
 
   /// Must call at least one tool.
-  const ToolChoice.required()
-      : type = ToolChoiceType.required,
-        toolName = null;
+  const ToolChoice.required() : type = ToolChoiceType.required, toolName = null;
 
   /// Call a specific tool by name.
   ToolChoice.specific(String name)
-      : type = ToolChoiceType.specific,
-        toolName = name;
+    : type = ToolChoiceType.specific,
+      toolName = name;
 }
 
 /// Parameters for tool call generation.
@@ -175,12 +186,7 @@ class JsonParams {
 }
 
 /// Message role for chat conversations.
-enum MessageRole {
-  system,
-  user,
-  assistant,
-  tool,
-}
+enum MessageRole { system, user, assistant, tool }
 
 /// A message in a chat conversation.
 class Message {
@@ -197,48 +203,35 @@ class Message {
   });
 
   /// Create a system message.
-  factory Message.system(String content) => Message._(
-        role: MessageRole.system,
-        content: content,
-      );
+  factory Message.system(String content) =>
+      Message._(role: MessageRole.system, content: content);
 
   /// Create a user message.
-  factory Message.user(String content) => Message._(
-        role: MessageRole.user,
-        content: content,
-      );
+  factory Message.user(String content) =>
+      Message._(role: MessageRole.user, content: content);
 
   /// Create an assistant message.
-  factory Message.assistant(String content) => Message._(
-        role: MessageRole.assistant,
-        content: content,
-      );
+  factory Message.assistant(String content) =>
+      Message._(role: MessageRole.assistant, content: content);
 
   /// Create a tool call message.
-  factory Message.toolCall(ToolCall call) => Message._(
-        role: MessageRole.assistant,
-        content: '',
-        toolCall: call,
-      );
+  factory Message.toolCall(ToolCall call) =>
+      Message._(role: MessageRole.assistant, content: '', toolCall: call);
 
   /// Create a tool result message.
   factory Message.toolResult({
     required String toolCallId,
     required String name,
     required String result,
-  }) =>
-      Message._(
-        role: MessageRole.tool,
-        content: result,
-        toolCallId: toolCallId,
-      );
+  }) => Message._(
+    role: MessageRole.tool,
+    content: result,
+    toolCallId: toolCallId,
+  );
 
   /// Convert to JSON representation.
   Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{
-      'role': role.name,
-      'content': content,
-    };
+    final json = <String, dynamic>{'role': role.name, 'content': content};
     if (toolCall != null) {
       json['tool_call'] = toolCall!.toJson();
     }
@@ -259,54 +252,62 @@ class ToolBuilder {
   ToolBuilder(this._name, this._description);
 
   /// Add a string parameter.
-  ToolBuilder addString(String name, String description, {bool required = false}) {
-    _properties[name] = {
-      'type': 'string',
-      'description': description,
-    };
-    if (required) _required.add(name);
+  ToolBuilder addString(
+    String name,
+    String description, {
+    bool required = false,
+  }) {
+    _properties[name] = {'type': 'string', 'description': description};
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add an integer parameter.
-  ToolBuilder addInteger(String name, String description, {bool required = false}) {
-    _properties[name] = {
-      'type': 'integer',
-      'description': description,
-    };
-    if (required) _required.add(name);
+  ToolBuilder addInteger(
+    String name,
+    String description, {
+    bool required = false,
+  }) {
+    _properties[name] = {'type': 'integer', 'description': description};
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add a number parameter.
-  ToolBuilder addNumber(String name, String description, {bool required = false}) {
-    _properties[name] = {
-      'type': 'number',
-      'description': description,
-    };
-    if (required) _required.add(name);
+  ToolBuilder addNumber(
+    String name,
+    String description, {
+    bool required = false,
+  }) {
+    _properties[name] = {'type': 'number', 'description': description};
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add a boolean parameter.
-  ToolBuilder addBoolean(String name, String description, {bool required = false}) {
-    _properties[name] = {
-      'type': 'boolean',
-      'description': description,
-    };
-    if (required) _required.add(name);
+  ToolBuilder addBoolean(
+    String name,
+    String description, {
+    bool required = false,
+  }) {
+    _properties[name] = {'type': 'boolean', 'description': description};
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add an enum parameter.
-  ToolBuilder addEnum(String name, String description, List<String> values,
-      {bool required = false}) {
+  ToolBuilder addEnum(
+    String name,
+    String description,
+    List<String> values, {
+    bool required = false,
+  }) {
     _properties[name] = {
       'type': 'string',
       'description': description,
       'enum': values,
     };
-    if (required) _required.add(name);
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
@@ -333,48 +334,44 @@ class JsonSchemaBuilder {
   /// Add a string property.
   JsonSchemaBuilder addString(String name, {bool required = false}) {
     _properties[name] = {'type': 'string'};
-    if (required) _required.add(name);
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add an integer property.
   JsonSchemaBuilder addInteger(String name, {bool required = false}) {
     _properties[name] = {'type': 'integer'};
-    if (required) _required.add(name);
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add a number property.
   JsonSchemaBuilder addNumber(String name, {bool required = false}) {
     _properties[name] = {'type': 'number'};
-    if (required) _required.add(name);
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add a boolean property.
   JsonSchemaBuilder addBoolean(String name, {bool required = false}) {
     _properties[name] = {'type': 'boolean'};
-    if (required) _required.add(name);
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Add an array property.
-  JsonSchemaBuilder addArray(String name, Map<String, dynamic> items,
-      {bool required = false}) {
-    _properties[name] = {
-      'type': 'array',
-      'items': items,
-    };
-    if (required) _required.add(name);
+  JsonSchemaBuilder addArray(
+    String name,
+    Map<String, dynamic> items, {
+    bool required = false,
+  }) {
+    _properties[name] = {'type': 'array', 'items': items};
+    if (required && !_required.contains(name)) _required.add(name);
     return this;
   }
 
   /// Build the schema.
   Map<String, dynamic> build() {
-    return {
-      'type': 'object',
-      'properties': _properties,
-      'required': _required,
-    };
+    return {'type': 'object', 'properties': _properties, 'required': _required};
   }
 }

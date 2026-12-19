@@ -85,6 +85,7 @@ jobs:
     - name: Run comprehensive Dart tests
       run: |
         flutter test test/llamafu_comprehensive_test.dart --coverage --reporter=expanded
+        flutter test test/tool_calling_test.dart --reporter=expanded
         flutter test test/integration/ --coverage --reporter=expanded
         flutter test test/performance/ --coverage --reporter=expanded
 
