@@ -31,6 +31,11 @@ struct LlamafuSampler_s {
     llama_sampler* sampler;
     LlamafuSamplerType type;
     bool is_chain;
+    // Wrappers of samplers added with llamafu_sampler_chain_add, in chain
+    // order. The chain's llama_sampler owns their llama_samplers; the chain
+    // wrapper owns these wrappers and deletes them in llamafu_sampler_free,
+    // so handles stay valid (but must not be freed) while the chain lives.
+    std::vector<LlamafuSampler_s*> children = {};
 };
 
 struct LlamafuBatch_s {
@@ -810,6 +815,7 @@ int32_t llamafu_sampler_chain_add(LlamafuSampler chain, LlamafuSampler sampler) 
 
     try {
         llama_sampler_chain_add(chain->sampler, sampler->sampler);
+        chain->children.push_back(sampler);
         return LLAMAFU_SUCCESS;
     } catch (const std::exception& e) {
         return LLAMAFU_ERROR_UNKNOWN;
@@ -903,6 +909,9 @@ void llamafu_sampler_free(LlamafuSampler sampler) {
     if (sampler) {
         if (sampler->sampler) {
             llama_sampler_free(sampler->sampler);
+        }
+        for (LlamafuSampler_s* child : sampler->children) {
+            delete child;
         }
         delete sampler;
     }

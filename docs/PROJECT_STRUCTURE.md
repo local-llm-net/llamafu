@@ -62,9 +62,8 @@ test/
 ├── utils/
 │   └── test_helpers.dart   # Test utilities
 ├── native/
-│   ├── test_llamafu_native.cpp        # C++ unit tests
-│   ├── test_performance_native.cpp    # C++ performance tests
-│   └── CMakeLists.txt                 # C++ test build config
+│   ├── test_llamafu_native.cpp        # C++ unit tests (GoogleTest; built by the root CMakeLists.txt)
+│   └── test_sizes.cpp                 # C struct size/layout checks
 ├── integration/
 │   └── llamafu_integration_test.dart  # Integration tests
 ├── performance/

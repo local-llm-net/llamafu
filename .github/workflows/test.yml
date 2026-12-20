@@ -278,26 +278,41 @@ jobs:
     - name: Install Valgrind
       run: |
         sudo apt-get update
-        sudo apt-get install -y valgrind build-essential pkg-config
+        sudo apt-get install -y valgrind build-essential pkg-config libgtest-dev
 
     - name: Get dependencies
       run: flutter pub get
 
+    # Also builds the GoogleTest suite for the Valgrind step below
+    # (LLAMAFU_REQUIRE_GTEST fails configuration if it would be skipped).
+    # GGML_NATIVE=OFF: -march=native can emit AVX-512, which Valgrind cannot
+    # run, on runners whose CPUs support it.
     - name: Build native library with debug info
       run: |
-        cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-g -O0" -DCMAKE_CXX_FLAGS="-g -O0"
-        cmake --build build --config Debug
+        cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-g -O0" -DCMAKE_CXX_FLAGS="-g -O0" \
+          -DBUILD_TESTING=ON -DLLAMAFU_REQUIRE_GTEST=ON -DGGML_NATIVE=OFF
+        cmake --build build --config Debug --parallel
 
     - name: Run memory leak tests
       run: |
         flutter test test/performance/llamafu_performance_test.dart --name="Memory"
 
-    - name: Run Valgrind memory check (if C++ tests available)
-      if: success()
+    # Runs the GoogleTest suite (test/native/test_llamafu_native.cpp) under
+    # memcheck. Fails on memory errors and on definite/possible leaks.
+    # The binary is under build/bin/<platform>/<arch>/; fail if it is missing
+    # rather than skipping the check.
+    - name: Run Valgrind memory check on the native test suite
       run: |
-        if [ -f "build/test_llamafu_native" ]; then
-          valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all --error-exitcode=1 build/test_llamafu_native
+        BIN=$(find build/bin -type f -name llamafu_native_tests -perm -u+x | head -n 1)
+        if [ -z "$BIN" ]; then
+          echo "::error::llamafu_native_tests was not built"
+          exit 1
         fi
+        # The suite writes a mock model file into its working directory.
+        mkdir -p build/valgrind && cd build/valgrind
+        valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all \
+          --errors-for-leak-kinds=definite,possible --error-exitcode=1 \
+          "$GITHUB_WORKSPACE/$BIN"
 
   # Cross-platform compatibility
   compatibility:
