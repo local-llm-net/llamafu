@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:test/test.dart';
 import 'package:llamafu/llamafu.dart';
 import 'package:llamafu/src/llamafu_bindings.dart' as bindings;
@@ -129,9 +128,7 @@ void main() {
       // Test non-existent multi-modal projector
       expect(
         () => Llamafu.init(
-          modelPath: 'valid.gguf',
-          mmprojPath: 'non_existent_mmproj.gguf'
-        ),
+            modelPath: 'valid.gguf', mmprojPath: 'non_existent_mmproj.gguf'),
         throwsA(isA<ArgumentError>()),
       );
     });

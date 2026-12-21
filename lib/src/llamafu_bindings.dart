@@ -57,18 +57,18 @@ const int LLAMAFU_ERROR_GRAMMAR_INIT_FAILED = -8;
 final class LlamafuModelParams extends Struct {
   /// Path to the GGUF model file.
   external Pointer<Utf8> model_path;
-  
+
   /// Path to the multi-modal projector file (optional).
   external Pointer<Utf8> mmproj_path;
-  
+
   /// Number of threads to use for inference.
   @Int32()
   external int n_threads;
-  
+
   /// Context size for the model.
   @Int32()
   external int n_ctx;
-  
+
   /// Whether to use GPU for multi-modal processing.
   @Uint8()
   external int use_gpu;
@@ -77,10 +77,10 @@ final class LlamafuModelParams extends Struct {
 /// Inference parameters structure
 final class LlamafuInferParams extends Struct {
   external Pointer<Utf8> prompt;
-  
+
   @Int32()
   external int max_tokens;
-  
+
   @Float()
   external double temperature;
 }
@@ -103,7 +103,7 @@ final class LlamafuMediaInput extends Struct {
   @Int32()
   external int type;
   external Pointer<Utf8> data;
-  
+
   @IntPtr()
   external int data_size;
 }
@@ -485,20 +485,20 @@ typedef LlamafuInitC = LlamafuError Function(
 typedef LlamafuInitDart = int Function(
     Pointer<LlamafuModelParams> params, Pointer<Llamafu> out_llamafu);
 
-typedef LlamafuCompleteC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuInferParams> params, Pointer<Pointer<Utf8>> out_result);
-typedef LlamafuCompleteDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuInferParams> params, Pointer<Pointer<Utf8>> out_result);
+typedef LlamafuCompleteC = LlamafuError Function(Llamafu llamafu,
+    Pointer<LlamafuInferParams> params, Pointer<Pointer<Utf8>> out_result);
+typedef LlamafuCompleteDart = int Function(Llamafu llamafu,
+    Pointer<LlamafuInferParams> params, Pointer<Pointer<Utf8>> out_result);
 
 typedef LlamafuCompleteWithGrammarC = LlamafuError Function(
-    Llamafu llamafu, 
-    Pointer<LlamafuInferParams> params, 
-    Pointer<LlamafuGrammarParams> grammar_params, 
+    Llamafu llamafu,
+    Pointer<LlamafuInferParams> params,
+    Pointer<LlamafuGrammarParams> grammar_params,
     Pointer<Pointer<Utf8>> out_result);
 typedef LlamafuCompleteWithGrammarDart = int Function(
-    Llamafu llamafu, 
-    Pointer<LlamafuInferParams> params, 
-    Pointer<LlamafuGrammarParams> grammar_params, 
+    Llamafu llamafu,
+    Pointer<LlamafuInferParams> params,
+    Pointer<LlamafuGrammarParams> grammar_params,
     Pointer<Pointer<Utf8>> out_result);
 
 typedef LlamafuCompleteStreamC = LlamafuError Function(
@@ -526,9 +526,13 @@ typedef LlamafuCompleteWithGrammarStreamDart = int Function(
     Pointer<Void> user_data);
 
 typedef LlamafuMultimodalCompleteC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuMultimodalInferParams> params, Pointer<Pointer<Utf8>> out_result);
+    Llamafu llamafu,
+    Pointer<LlamafuMultimodalInferParams> params,
+    Pointer<Pointer<Utf8>> out_result);
 typedef LlamafuMultimodalCompleteDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuMultimodalInferParams> params, Pointer<Pointer<Utf8>> out_result);
+    Llamafu llamafu,
+    Pointer<LlamafuMultimodalInferParams> params,
+    Pointer<Pointer<Utf8>> out_result);
 
 typedef LlamafuMultimodalCompleteStreamC = LlamafuError Function(
     Llamafu llamafu,
@@ -542,10 +546,10 @@ typedef LlamafuMultimodalCompleteStreamDart = int Function(
     Pointer<Void> user_data);
 
 // LoRA adapter functions
-typedef LlamafuLoraAdapterInitC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> lora_path, Pointer<LlamafuLoraAdapter> out_adapter);
-typedef LlamafuLoraAdapterInitDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> lora_path, Pointer<LlamafuLoraAdapter> out_adapter);
+typedef LlamafuLoraAdapterInitC = LlamafuError Function(Llamafu llamafu,
+    Pointer<Utf8> lora_path, Pointer<LlamafuLoraAdapter> out_adapter);
+typedef LlamafuLoraAdapterInitDart = int Function(Llamafu llamafu,
+    Pointer<Utf8> lora_path, Pointer<LlamafuLoraAdapter> out_adapter);
 
 typedef LlamafuLoraAdapterApplyC = LlamafuError Function(
     Llamafu llamafu, LlamafuLoraAdapter adapter, Float scale);
@@ -565,32 +569,56 @@ typedef LlamafuLoraAdapterFreeDart = void Function(LlamafuLoraAdapter adapter);
 
 // Grammar sampler functions
 typedef LlamafuGrammarSamplerInitC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> grammar_str, Pointer<Utf8> grammar_root, Pointer<LlamafuGrammarSampler> out_sampler);
+    Llamafu llamafu,
+    Pointer<Utf8> grammar_str,
+    Pointer<Utf8> grammar_root,
+    Pointer<LlamafuGrammarSampler> out_sampler);
 typedef LlamafuGrammarSamplerInitDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> grammar_str, Pointer<Utf8> grammar_root, Pointer<LlamafuGrammarSampler> out_sampler);
+    Llamafu llamafu,
+    Pointer<Utf8> grammar_str,
+    Pointer<Utf8> grammar_root,
+    Pointer<LlamafuGrammarSampler> out_sampler);
 
-typedef LlamafuGrammarSamplerFreeC = Void Function(LlamafuGrammarSampler sampler);
-typedef LlamafuGrammarSamplerFreeDart = void Function(LlamafuGrammarSampler sampler);
+typedef LlamafuGrammarSamplerFreeC = Void Function(
+    LlamafuGrammarSampler sampler);
+typedef LlamafuGrammarSamplerFreeDart = void Function(
+    LlamafuGrammarSampler sampler);
 
 typedef LlamafuFreeC = Void Function(Llamafu llamafu);
 typedef LlamafuFreeDart = void Function(Llamafu llamafu);
 
 // Tokenization functions
 typedef LlamafuTokenizeC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text, Int32 text_len,
-    Pointer<Pointer<Int32>> out_tokens, Pointer<Int32> out_n_tokens,
-    Bool add_special, Bool parse_special);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Int32 text_len,
+    Pointer<Pointer<Int32>> out_tokens,
+    Pointer<Int32> out_n_tokens,
+    Bool add_special,
+    Bool parse_special);
 typedef LlamafuTokenizeDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text, int text_len,
-    Pointer<Pointer<Int32>> out_tokens, Pointer<Int32> out_n_tokens,
-    bool add_special, bool parse_special);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    int text_len,
+    Pointer<Pointer<Int32>> out_tokens,
+    Pointer<Int32> out_n_tokens,
+    bool add_special,
+    bool parse_special);
 
 typedef LlamafuDetokenizeC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Int32> tokens, Int32 n_tokens,
-    Pointer<Pointer<Utf8>> out_text, Bool remove_special, Bool unparse_special);
+    Llamafu llamafu,
+    Pointer<Int32> tokens,
+    Int32 n_tokens,
+    Pointer<Pointer<Utf8>> out_text,
+    Bool remove_special,
+    Bool unparse_special);
 typedef LlamafuDetokenizeDart = int Function(
-    Llamafu llamafu, Pointer<Int32> tokens, int n_tokens,
-    Pointer<Pointer<Utf8>> out_text, bool remove_special, bool unparse_special);
+    Llamafu llamafu,
+    Pointer<Int32> tokens,
+    int n_tokens,
+    Pointer<Pointer<Utf8>> out_text,
+    bool remove_special,
+    bool unparse_special);
 
 typedef LlamafuTokenToPieceC = LlamafuError Function(
     Llamafu llamafu, Int32 token, Pointer<Pointer<Utf8>> out_piece);
@@ -611,11 +639,15 @@ typedef LlamafuGetModelInfoDart = int Function(
 
 // Embeddings
 typedef LlamafuGetEmbeddingsC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Pointer<Float>> out_embeddings, Pointer<Int32> out_n_embd);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Pointer<Float>> out_embeddings,
+    Pointer<Int32> out_n_embd);
 typedef LlamafuGetEmbeddingsDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Pointer<Float>> out_embeddings, Pointer<Int32> out_n_embd);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Pointer<Float>> out_embeddings,
+    Pointer<Int32> out_n_embd);
 
 // KV cache management
 typedef LlamafuKvCacheClearC = Void Function(Llamafu llamafu);
@@ -667,12 +699,10 @@ typedef LlamafuGetMemoryUsageC = Int32 Function(
 typedef LlamafuGetMemoryUsageDart = int Function(
     Llamafu llamafu, Pointer<LlamafuMemoryUsageStruct> out_usage);
 
-typedef LlamafuBenchModelC = Int32 Function(
-    Llamafu llamafu, Int32 n_threads, Int32 n_predict,
-    Pointer<LlamafuBenchResultStruct> out_result);
-typedef LlamafuBenchModelDart = int Function(
-    Llamafu llamafu, int n_threads, int n_predict,
-    Pointer<LlamafuBenchResultStruct> out_result);
+typedef LlamafuBenchModelC = Int32 Function(Llamafu llamafu, Int32 n_threads,
+    Int32 n_predict, Pointer<LlamafuBenchResultStruct> out_result);
+typedef LlamafuBenchModelDart = int Function(Llamafu llamafu, int n_threads,
+    int n_predict, Pointer<LlamafuBenchResultStruct> out_result);
 
 typedef LlamafuSetNThreadsC = Int32 Function(
     Llamafu llamafu, Int32 n_threads, Int32 n_threads_batch);
@@ -756,20 +786,22 @@ typedef LlamafuGetLogitsIthDart = Pointer<Float> Function(
     Llamafu llamafu, int i);
 
 // Chat session
-typedef LlamafuChatSessionCreateC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> system_prompt,
-    Pointer<LlamafuChatSession> out_session);
-typedef LlamafuChatSessionCreateDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> system_prompt,
-    Pointer<LlamafuChatSession> out_session);
+typedef LlamafuChatSessionCreateC = LlamafuError Function(Llamafu llamafu,
+    Pointer<Utf8> system_prompt, Pointer<LlamafuChatSession> out_session);
+typedef LlamafuChatSessionCreateDart = int Function(Llamafu llamafu,
+    Pointer<Utf8> system_prompt, Pointer<LlamafuChatSession> out_session);
 
 typedef LlamafuChatSessionCompleteC = LlamafuError Function(
-    LlamafuChatSession session, Pointer<Utf8> user_message,
-    Pointer<LlamafuMediaInput> media_inputs, IntPtr n_media_inputs,
+    LlamafuChatSession session,
+    Pointer<Utf8> user_message,
+    Pointer<LlamafuMediaInput> media_inputs,
+    IntPtr n_media_inputs,
     Pointer<Pointer<Utf8>> out_response);
 typedef LlamafuChatSessionCompleteDart = int Function(
-    LlamafuChatSession session, Pointer<Utf8> user_message,
-    Pointer<LlamafuMediaInput> media_inputs, int n_media_inputs,
+    LlamafuChatSession session,
+    Pointer<Utf8> user_message,
+    Pointer<LlamafuMediaInput> media_inputs,
+    int n_media_inputs,
     Pointer<Pointer<Utf8>> out_response);
 
 typedef LlamafuChatSessionGetHistoryC = LlamafuError Function(
@@ -782,61 +814,91 @@ typedef LlamafuChatSessionFreeDart = void Function(LlamafuChatSession session);
 
 // Text analysis
 typedef LlamafuDetectLanguageC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Pointer<Utf8>> out_language_code, Pointer<Float> out_confidence);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Pointer<Utf8>> out_language_code,
+    Pointer<Float> out_confidence);
 typedef LlamafuDetectLanguageDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Pointer<Utf8>> out_language_code, Pointer<Float> out_confidence);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Pointer<Utf8>> out_language_code,
+    Pointer<Float> out_confidence);
 
 typedef LlamafuAnalyzeSentimentC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Float> out_positive, Pointer<Float> out_negative,
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Float> out_positive,
+    Pointer<Float> out_negative,
     Pointer<Float> out_neutral);
 typedef LlamafuAnalyzeSentimentDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text,
-    Pointer<Float> out_positive, Pointer<Float> out_negative,
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Pointer<Float> out_positive,
+    Pointer<Float> out_negative,
     Pointer<Float> out_neutral);
 
 typedef LlamafuExtractKeywordsC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text, Int32 max_keywords,
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Int32 max_keywords,
     Pointer<Pointer<Utf8>> out_keywords_json);
 typedef LlamafuExtractKeywordsDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text, int max_keywords,
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    int max_keywords,
     Pointer<Pointer<Utf8>> out_keywords_json);
 
 typedef LlamafuTextSummarizeC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> text, Int32 max_length,
-    Pointer<Utf8> style, Pointer<Pointer<Utf8>> out_summary);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    Int32 max_length,
+    Pointer<Utf8> style,
+    Pointer<Pointer<Utf8>> out_summary);
 typedef LlamafuTextSummarizeDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> text, int max_length,
-    Pointer<Utf8> style, Pointer<Pointer<Utf8>> out_summary);
+    Llamafu llamafu,
+    Pointer<Utf8> text,
+    int max_length,
+    Pointer<Utf8> style,
+    Pointer<Pointer<Utf8>> out_summary);
 
 // Structured output
 typedef LlamafuGenerateStructuredC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> prompt,
+    Llamafu llamafu,
+    Pointer<Utf8> prompt,
     Pointer<LlamafuStructuredOutputStruct> output_config,
     Pointer<Pointer<Utf8>> out_result);
 typedef LlamafuGenerateStructuredDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> prompt,
+    Llamafu llamafu,
+    Pointer<Utf8> prompt,
     Pointer<LlamafuStructuredOutputStruct> output_config,
     Pointer<Pointer<Utf8>> out_result);
 
 typedef LlamafuValidateJsonSchemaC = LlamafuError Function(
-    Pointer<Utf8> json_string, Pointer<Utf8> schema,
-    Pointer<Bool> out_is_valid, Pointer<Pointer<Utf8>> out_error_message);
+    Pointer<Utf8> json_string,
+    Pointer<Utf8> schema,
+    Pointer<Bool> out_is_valid,
+    Pointer<Pointer<Utf8>> out_error_message);
 typedef LlamafuValidateJsonSchemaDart = int Function(
-    Pointer<Utf8> json_string, Pointer<Utf8> schema,
-    Pointer<Bool> out_is_valid, Pointer<Pointer<Utf8>> out_error_message);
+    Pointer<Utf8> json_string,
+    Pointer<Utf8> schema,
+    Pointer<Bool> out_is_valid,
+    Pointer<Pointer<Utf8>> out_error_message);
 
 // Chat templates
 typedef LlamafuChatApplyTemplateC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> tmpl,
-    Pointer<Pointer<Utf8>> messages, IntPtr n_messages,
-    Bool add_ass, Pointer<Pointer<Utf8>> out_formatted);
+    Llamafu llamafu,
+    Pointer<Utf8> tmpl,
+    Pointer<Pointer<Utf8>> messages,
+    IntPtr n_messages,
+    Bool add_ass,
+    Pointer<Pointer<Utf8>> out_formatted);
 typedef LlamafuChatApplyTemplateDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> tmpl,
-    Pointer<Pointer<Utf8>> messages, int n_messages,
-    bool add_ass, Pointer<Pointer<Utf8>> out_formatted);
+    Llamafu llamafu,
+    Pointer<Utf8> tmpl,
+    Pointer<Pointer<Utf8>> messages,
+    int n_messages,
+    bool add_ass,
+    Pointer<Pointer<Utf8>> out_formatted);
 
 // Image processing
 typedef LlamafuImageValidateC = LlamafuError Function(
@@ -847,64 +909,86 @@ typedef LlamafuImageValidateDart = int Function(
     Pointer<LlamafuImageValidationStruct> out_validation);
 
 typedef LlamafuImageProcessC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuMediaInput> input,
+    Llamafu llamafu,
+    Pointer<LlamafuMediaInput> input,
     Pointer<LlamafuImageProcessResultStruct> out_result);
 typedef LlamafuImageProcessDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuMediaInput> input,
+    Llamafu llamafu,
+    Pointer<LlamafuMediaInput> input,
     Pointer<LlamafuImageProcessResultStruct> out_result);
 
 typedef LlamafuImageResizeC = LlamafuError Function(
-    Pointer<LlamafuMediaInput> input, Int32 target_width, Int32 target_height,
-    Bool maintain_aspect_ratio, Pointer<LlamafuMediaInput> out_resized);
+    Pointer<LlamafuMediaInput> input,
+    Int32 target_width,
+    Int32 target_height,
+    Bool maintain_aspect_ratio,
+    Pointer<LlamafuMediaInput> out_resized);
 typedef LlamafuImageResizeDart = int Function(
-    Pointer<LlamafuMediaInput> input, int target_width, int target_height,
-    bool maintain_aspect_ratio, Pointer<LlamafuMediaInput> out_resized);
+    Pointer<LlamafuMediaInput> input,
+    int target_width,
+    int target_height,
+    bool maintain_aspect_ratio,
+    Pointer<LlamafuMediaInput> out_resized);
 
 typedef LlamafuImageToBase64C = LlamafuError Function(
-    Pointer<LlamafuMediaInput> input, Int32 format,
+    Pointer<LlamafuMediaInput> input,
+    Int32 format,
     Pointer<Pointer<Utf8>> out_base64);
 typedef LlamafuImageToBase64Dart = int Function(
-    Pointer<LlamafuMediaInput> input, int format,
+    Pointer<LlamafuMediaInput> input,
+    int format,
     Pointer<Pointer<Utf8>> out_base64);
 
 // Audio processing
 typedef LlamafuAudioProcessC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuMediaInput> input,
+    Llamafu llamafu,
+    Pointer<LlamafuMediaInput> input,
     Pointer<LlamafuAudioProcessResultStruct> out_result);
 typedef LlamafuAudioProcessDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuMediaInput> input,
+    Llamafu llamafu,
+    Pointer<LlamafuMediaInput> input,
     Pointer<LlamafuAudioProcessResultStruct> out_result);
 
 typedef LlamafuAudioResampleC = LlamafuError Function(
-    Pointer<Float> input_samples, IntPtr n_input_samples,
-    Int32 input_rate, Int32 target_rate,
-    Pointer<Pointer<Float>> out_samples, Pointer<IntPtr> out_n_samples);
+    Pointer<Float> input_samples,
+    IntPtr n_input_samples,
+    Int32 input_rate,
+    Int32 target_rate,
+    Pointer<Pointer<Float>> out_samples,
+    Pointer<IntPtr> out_n_samples);
 typedef LlamafuAudioResampleDart = int Function(
-    Pointer<Float> input_samples, int n_input_samples,
-    int input_rate, int target_rate,
-    Pointer<Pointer<Float>> out_samples, Pointer<IntPtr> out_n_samples);
+    Pointer<Float> input_samples,
+    int n_input_samples,
+    int input_rate,
+    int target_rate,
+    Pointer<Pointer<Float>> out_samples,
+    Pointer<IntPtr> out_n_samples);
 
 // Enhanced LoRA
-typedef LlamafuGetLoraAdapterInfoC = LlamafuError Function(
-    Llamafu llamafu, LlamafuLoraAdapter adapter,
-    Pointer<LlamafuLoraAdapterInfoStruct> out_info);
-typedef LlamafuGetLoraAdapterInfoDart = int Function(
-    Llamafu llamafu, LlamafuLoraAdapter adapter,
-    Pointer<LlamafuLoraAdapterInfoStruct> out_info);
+typedef LlamafuGetLoraAdapterInfoC = LlamafuError Function(Llamafu llamafu,
+    LlamafuLoraAdapter adapter, Pointer<LlamafuLoraAdapterInfoStruct> out_info);
+typedef LlamafuGetLoraAdapterInfoDart = int Function(Llamafu llamafu,
+    LlamafuLoraAdapter adapter, Pointer<LlamafuLoraAdapterInfoStruct> out_info);
 
 typedef LlamafuListLoraAdaptersC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> out_adapters,
+    Llamafu llamafu,
+    Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> out_adapters,
     Pointer<IntPtr> out_n_adapters);
 typedef LlamafuListLoraAdaptersDart = int Function(
-    Llamafu llamafu, Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> out_adapters,
+    Llamafu llamafu,
+    Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> out_adapters,
     Pointer<IntPtr> out_n_adapters);
 
 typedef LlamafuValidateLoraCompatibilityC = LlamafuError Function(
-    Llamafu llamafu, Pointer<Utf8> lora_path,
-    Pointer<Bool> out_is_compatible, Pointer<Pointer<Utf8>> out_error_message);
+    Llamafu llamafu,
+    Pointer<Utf8> lora_path,
+    Pointer<Bool> out_is_compatible,
+    Pointer<Pointer<Utf8>> out_error_message);
 typedef LlamafuValidateLoraCompatibilityDart = int Function(
-    Llamafu llamafu, Pointer<Utf8> lora_path,
-    Pointer<Bool> out_is_compatible, Pointer<Pointer<Utf8>> out_error_message);
+    Llamafu llamafu,
+    Pointer<Utf8> lora_path,
+    Pointer<Bool> out_is_compatible,
+    Pointer<Pointer<Utf8>> out_error_message);
 
 // Utility
 typedef LlamafuFreeStringC = Void Function(Pointer<Utf8> str);
@@ -921,11 +1005,15 @@ typedef LlamafuPrintSystemInfoDart = Pointer<Utf8> Function();
 
 // Tool calling functions
 typedef LlamafuGenerateToolCallC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuToolCallParamsStruct> params,
-    Pointer<Pointer<LlamafuToolCallStruct>> out_calls, Pointer<IntPtr> out_n_calls);
+    Llamafu llamafu,
+    Pointer<LlamafuToolCallParamsStruct> params,
+    Pointer<Pointer<LlamafuToolCallStruct>> out_calls,
+    Pointer<IntPtr> out_n_calls);
 typedef LlamafuGenerateToolCallDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuToolCallParamsStruct> params,
-    Pointer<Pointer<LlamafuToolCallStruct>> out_calls, Pointer<IntPtr> out_n_calls);
+    Llamafu llamafu,
+    Pointer<LlamafuToolCallParamsStruct> params,
+    Pointer<Pointer<LlamafuToolCallStruct>> out_calls,
+    Pointer<IntPtr> out_n_calls);
 
 typedef LlamafuFreeToolCallsC = Void Function(
     Pointer<LlamafuToolCallStruct> calls, IntPtr n_calls);
@@ -938,33 +1026,43 @@ typedef LlamafuSchemaToGrammarDart = int Function(
     Pointer<Utf8> json_schema, Pointer<Pointer<Utf8>> out_grammar);
 
 typedef LlamafuBuildToolGrammarC = LlamafuError Function(
-    Pointer<LlamafuToolStruct> tools, IntPtr n_tools, Bool allow_multiple,
+    Pointer<LlamafuToolStruct> tools,
+    IntPtr n_tools,
+    Bool allow_multiple,
     Pointer<Pointer<Utf8>> out_grammar);
 typedef LlamafuBuildToolGrammarDart = int Function(
-    Pointer<LlamafuToolStruct> tools, int n_tools, bool allow_multiple,
+    Pointer<LlamafuToolStruct> tools,
+    int n_tools,
+    bool allow_multiple,
     Pointer<Pointer<Utf8>> out_grammar);
 
 // JSON output functions
-typedef LlamafuGenerateJsonC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuJsonParamsStruct> params,
-    Pointer<Pointer<Utf8>> out_json);
-typedef LlamafuGenerateJsonDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuJsonParamsStruct> params,
-    Pointer<Pointer<Utf8>> out_json);
+typedef LlamafuGenerateJsonC = LlamafuError Function(Llamafu llamafu,
+    Pointer<LlamafuJsonParamsStruct> params, Pointer<Pointer<Utf8>> out_json);
+typedef LlamafuGenerateJsonDart = int Function(Llamafu llamafu,
+    Pointer<LlamafuJsonParamsStruct> params, Pointer<Pointer<Utf8>> out_json);
 
 typedef LlamafuGenerateJsonStreamingC = LlamafuError Function(
-    Llamafu llamafu, Pointer<LlamafuJsonParamsStruct> params,
-    Pointer<NativeFunction<LlamafuStreamCallbackC>> callback, Pointer<Void> user_data);
+    Llamafu llamafu,
+    Pointer<LlamafuJsonParamsStruct> params,
+    Pointer<NativeFunction<LlamafuStreamCallbackC>> callback,
+    Pointer<Void> user_data);
 typedef LlamafuGenerateJsonStreamingDart = int Function(
-    Llamafu llamafu, Pointer<LlamafuJsonParamsStruct> params,
-    Pointer<NativeFunction<LlamafuStreamCallbackC>> callback, Pointer<Void> user_data);
+    Llamafu llamafu,
+    Pointer<LlamafuJsonParamsStruct> params,
+    Pointer<NativeFunction<LlamafuStreamCallbackC>> callback,
+    Pointer<Void> user_data);
 
 typedef LlamafuJsonValidateC = LlamafuError Function(
-    Pointer<Utf8> json_string, Pointer<Utf8> schema,
-    Pointer<Bool> out_valid, Pointer<Pointer<Utf8>> out_error);
+    Pointer<Utf8> json_string,
+    Pointer<Utf8> schema,
+    Pointer<Bool> out_valid,
+    Pointer<Pointer<Utf8>> out_error);
 typedef LlamafuJsonValidateDart = int Function(
-    Pointer<Utf8> json_string, Pointer<Utf8> schema,
-    Pointer<Bool> out_valid, Pointer<Pointer<Utf8>> out_error);
+    Pointer<Utf8> json_string,
+    Pointer<Utf8> schema,
+    Pointer<Bool> out_valid,
+    Pointer<Pointer<Utf8>> out_error);
 
 final class LlamafuBindings {
   final DynamicLibrary _dylib;
@@ -974,9 +1072,11 @@ final class LlamafuBindings {
   late final LlamafuCompleteDart _llamafuComplete;
   late final LlamafuCompleteWithGrammarDart _llamafuCompleteWithGrammar;
   late final LlamafuCompleteStreamDart _llamafuCompleteStream;
-  late final LlamafuCompleteWithGrammarStreamDart _llamafuCompleteWithGrammarStream;
+  late final LlamafuCompleteWithGrammarStreamDart
+      _llamafuCompleteWithGrammarStream;
   late final LlamafuMultimodalCompleteDart _llamafuMultimodalComplete;
-  late final LlamafuMultimodalCompleteStreamDart _llamafuMultimodalCompleteStream;
+  late final LlamafuMultimodalCompleteStreamDart
+      _llamafuMultimodalCompleteStream;
   late final LlamafuLoraAdapterInitDart _llamafuLoraAdapterInit;
   late final LlamafuLoraAdapterApplyDart _llamafuLoraAdapterApply;
   late final LlamafuLoraAdapterRemoveDart _llamafuLoraAdapterRemove;
@@ -1073,7 +1173,8 @@ final class LlamafuBindings {
   // Enhanced LoRA
   late final LlamafuGetLoraAdapterInfoDart _llamafuGetLoraAdapterInfo;
   late final LlamafuListLoraAdaptersDart _llamafuListLoraAdapters;
-  late final LlamafuValidateLoraCompatibilityDart _llamafuValidateLoraCompatibility;
+  late final LlamafuValidateLoraCompatibilityDart
+      _llamafuValidateLoraCompatibility;
 
   // Utility
   late final LlamafuFreeStringDart _llamafuFreeString;
@@ -1089,40 +1190,52 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuCompleteC>>('llamafu_complete')
         .asFunction<LlamafuCompleteDart>();
     _llamafuCompleteWithGrammar = _dylib
-        .lookup<NativeFunction<LlamafuCompleteWithGrammarC>>('llamafu_complete_with_grammar')
+        .lookup<NativeFunction<LlamafuCompleteWithGrammarC>>(
+            'llamafu_complete_with_grammar')
         .asFunction<LlamafuCompleteWithGrammarDart>();
     _llamafuCompleteStream = _dylib
-        .lookup<NativeFunction<LlamafuCompleteStreamC>>('llamafu_complete_stream')
+        .lookup<NativeFunction<LlamafuCompleteStreamC>>(
+            'llamafu_complete_stream')
         .asFunction<LlamafuCompleteStreamDart>();
     _llamafuCompleteWithGrammarStream = _dylib
-        .lookup<NativeFunction<LlamafuCompleteWithGrammarStreamC>>('llamafu_complete_with_grammar_stream')
+        .lookup<NativeFunction<LlamafuCompleteWithGrammarStreamC>>(
+            'llamafu_complete_with_grammar_stream')
         .asFunction<LlamafuCompleteWithGrammarStreamDart>();
     _llamafuMultimodalComplete = _dylib
-        .lookup<NativeFunction<LlamafuMultimodalCompleteC>>('llamafu_multimodal_complete')
+        .lookup<NativeFunction<LlamafuMultimodalCompleteC>>(
+            'llamafu_multimodal_complete')
         .asFunction<LlamafuMultimodalCompleteDart>();
     _llamafuMultimodalCompleteStream = _dylib
-        .lookup<NativeFunction<LlamafuMultimodalCompleteStreamC>>('llamafu_multimodal_complete_stream')
+        .lookup<NativeFunction<LlamafuMultimodalCompleteStreamC>>(
+            'llamafu_multimodal_complete_stream')
         .asFunction<LlamafuMultimodalCompleteStreamDart>();
     _llamafuLoraAdapterInit = _dylib
-        .lookup<NativeFunction<LlamafuLoraAdapterInitC>>('llamafu_lora_adapter_init')
+        .lookup<NativeFunction<LlamafuLoraAdapterInitC>>(
+            'llamafu_lora_adapter_init')
         .asFunction<LlamafuLoraAdapterInitDart>();
     _llamafuLoraAdapterApply = _dylib
-        .lookup<NativeFunction<LlamafuLoraAdapterApplyC>>('llamafu_lora_adapter_apply')
+        .lookup<NativeFunction<LlamafuLoraAdapterApplyC>>(
+            'llamafu_lora_adapter_apply')
         .asFunction<LlamafuLoraAdapterApplyDart>();
     _llamafuLoraAdapterRemove = _dylib
-        .lookup<NativeFunction<LlamafuLoraAdapterRemoveC>>('llamafu_lora_adapter_remove')
+        .lookup<NativeFunction<LlamafuLoraAdapterRemoveC>>(
+            'llamafu_lora_adapter_remove')
         .asFunction<LlamafuLoraAdapterRemoveDart>();
     _llamafuLoraAdapterClearAll = _dylib
-        .lookup<NativeFunction<LlamafuLoraAdapterClearAllC>>('llamafu_lora_adapter_clear_all')
+        .lookup<NativeFunction<LlamafuLoraAdapterClearAllC>>(
+            'llamafu_lora_adapter_clear_all')
         .asFunction<LlamafuLoraAdapterClearAllDart>();
     _llamafuLoraAdapterFree = _dylib
-        .lookup<NativeFunction<LlamafuLoraAdapterFreeC>>('llamafu_lora_adapter_free')
+        .lookup<NativeFunction<LlamafuLoraAdapterFreeC>>(
+            'llamafu_lora_adapter_free')
         .asFunction<LlamafuLoraAdapterFreeDart>();
     _llamafuGrammarSamplerInit = _dylib
-        .lookup<NativeFunction<LlamafuGrammarSamplerInitC>>('llamafu_grammar_sampler_init')
+        .lookup<NativeFunction<LlamafuGrammarSamplerInitC>>(
+            'llamafu_grammar_sampler_init')
         .asFunction<LlamafuGrammarSamplerInitDart>();
     _llamafuGrammarSamplerFree = _dylib
-        .lookup<NativeFunction<LlamafuGrammarSamplerFreeC>>('llamafu_grammar_sampler_free')
+        .lookup<NativeFunction<LlamafuGrammarSamplerFreeC>>(
+            'llamafu_grammar_sampler_free')
         .asFunction<LlamafuGrammarSamplerFreeDart>();
     _llamafuFree = _dylib
         .lookup<NativeFunction<LlamafuFreeC>>('llamafu_free')
@@ -1166,7 +1279,8 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuKvCacheSeqCpC>>('llamafu_kv_cache_seq_cp')
         .asFunction<LlamafuKvCacheSeqCpDart>();
     _llamafuKvCacheSeqKeep = _dylib
-        .lookup<NativeFunction<LlamafuKvCacheSeqKeepC>>('llamafu_kv_cache_seq_keep')
+        .lookup<NativeFunction<LlamafuKvCacheSeqKeepC>>(
+            'llamafu_kv_cache_seq_keep')
         .asFunction<LlamafuKvCacheSeqKeepDart>();
 
     // State management
@@ -1174,10 +1288,12 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuStateGetSizeC>>('llamafu_state_get_size')
         .asFunction<LlamafuStateGetSizeDart>();
     _llamafuStateSaveFile = _dylib
-        .lookup<NativeFunction<LlamafuStateSaveFileC>>('llamafu_state_save_file')
+        .lookup<NativeFunction<LlamafuStateSaveFileC>>(
+            'llamafu_state_save_file')
         .asFunction<LlamafuStateSaveFileDart>();
     _llamafuStateLoadFile = _dylib
-        .lookup<NativeFunction<LlamafuStateLoadFileC>>('llamafu_state_load_file')
+        .lookup<NativeFunction<LlamafuStateLoadFileC>>(
+            'llamafu_state_load_file')
         .asFunction<LlamafuStateLoadFileDart>();
 
     // Performance
@@ -1191,7 +1307,8 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuResetTimingsC>>('llamafu_reset_timings')
         .asFunction<LlamafuResetTimingsDart>();
     _llamafuGetMemoryUsage = _dylib
-        .lookup<NativeFunction<LlamafuGetMemoryUsageC>>('llamafu_get_memory_usage')
+        .lookup<NativeFunction<LlamafuGetMemoryUsageC>>(
+            'llamafu_get_memory_usage')
         .asFunction<LlamafuGetMemoryUsageDart>();
     _llamafuBenchModel = _dylib
         .lookup<NativeFunction<LlamafuBenchModelC>>('llamafu_bench_model')
@@ -1205,31 +1322,39 @@ final class LlamafuBindings {
 
     // Samplers
     _llamafuSamplerChainInit = _dylib
-        .lookup<NativeFunction<LlamafuSamplerChainInitC>>('llamafu_sampler_chain_init')
+        .lookup<NativeFunction<LlamafuSamplerChainInitC>>(
+            'llamafu_sampler_chain_init')
         .asFunction<LlamafuSamplerChainInitDart>();
     _llamafuSamplerChainAdd = _dylib
-        .lookup<NativeFunction<LlamafuSamplerChainAddC>>('llamafu_sampler_chain_add')
+        .lookup<NativeFunction<LlamafuSamplerChainAddC>>(
+            'llamafu_sampler_chain_add')
         .asFunction<LlamafuSamplerChainAddDart>();
     _llamafuSamplerFree = _dylib
         .lookup<NativeFunction<LlamafuSamplerFreeC>>('llamafu_sampler_free')
         .asFunction<LlamafuSamplerFreeDart>();
     _llamafuSamplerInitGreedy = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitGreedyC>>('llamafu_sampler_init_greedy')
+        .lookup<NativeFunction<LlamafuSamplerInitGreedyC>>(
+            'llamafu_sampler_init_greedy')
         .asFunction<LlamafuSamplerInitGreedyDart>();
     _llamafuSamplerInitDist = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitDistC>>('llamafu_sampler_init_dist')
+        .lookup<NativeFunction<LlamafuSamplerInitDistC>>(
+            'llamafu_sampler_init_dist')
         .asFunction<LlamafuSamplerInitDistDart>();
     _llamafuSamplerInitTopK = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitTopKC>>('llamafu_sampler_init_top_k')
+        .lookup<NativeFunction<LlamafuSamplerInitTopKC>>(
+            'llamafu_sampler_init_top_k')
         .asFunction<LlamafuSamplerInitTopKDart>();
     _llamafuSamplerInitTopP = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitTopPC>>('llamafu_sampler_init_top_p')
+        .lookup<NativeFunction<LlamafuSamplerInitTopPC>>(
+            'llamafu_sampler_init_top_p')
         .asFunction<LlamafuSamplerInitTopPDart>();
     _llamafuSamplerInitMinP = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitMinPC>>('llamafu_sampler_init_min_p')
+        .lookup<NativeFunction<LlamafuSamplerInitMinPC>>(
+            'llamafu_sampler_init_min_p')
         .asFunction<LlamafuSamplerInitMinPDart>();
     _llamafuSamplerInitTemp = _dylib
-        .lookup<NativeFunction<LlamafuSamplerInitTempC>>('llamafu_sampler_init_temp')
+        .lookup<NativeFunction<LlamafuSamplerInitTempC>>(
+            'llamafu_sampler_init_temp')
         .asFunction<LlamafuSamplerInitTempDart>();
     _llamafuSamplerSample = _dylib
         .lookup<NativeFunction<LlamafuSamplerSampleC>>('llamafu_sampler_sample')
@@ -1265,27 +1390,34 @@ final class LlamafuBindings {
 
     // Chat session
     _llamafuChatSessionCreate = _dylib
-        .lookup<NativeFunction<LlamafuChatSessionCreateC>>('llamafu_chat_session_create')
+        .lookup<NativeFunction<LlamafuChatSessionCreateC>>(
+            'llamafu_chat_session_create')
         .asFunction<LlamafuChatSessionCreateDart>();
     _llamafuChatSessionComplete = _dylib
-        .lookup<NativeFunction<LlamafuChatSessionCompleteC>>('llamafu_chat_session_complete')
+        .lookup<NativeFunction<LlamafuChatSessionCompleteC>>(
+            'llamafu_chat_session_complete')
         .asFunction<LlamafuChatSessionCompleteDart>();
     _llamafuChatSessionGetHistory = _dylib
-        .lookup<NativeFunction<LlamafuChatSessionGetHistoryC>>('llamafu_chat_session_get_history')
+        .lookup<NativeFunction<LlamafuChatSessionGetHistoryC>>(
+            'llamafu_chat_session_get_history')
         .asFunction<LlamafuChatSessionGetHistoryDart>();
     _llamafuChatSessionFree = _dylib
-        .lookup<NativeFunction<LlamafuChatSessionFreeC>>('llamafu_chat_session_free')
+        .lookup<NativeFunction<LlamafuChatSessionFreeC>>(
+            'llamafu_chat_session_free')
         .asFunction<LlamafuChatSessionFreeDart>();
 
     // Text analysis
     _llamafuDetectLanguage = _dylib
-        .lookup<NativeFunction<LlamafuDetectLanguageC>>('llamafu_detect_language')
+        .lookup<NativeFunction<LlamafuDetectLanguageC>>(
+            'llamafu_detect_language')
         .asFunction<LlamafuDetectLanguageDart>();
     _llamafuAnalyzeSentiment = _dylib
-        .lookup<NativeFunction<LlamafuAnalyzeSentimentC>>('llamafu_analyze_sentiment')
+        .lookup<NativeFunction<LlamafuAnalyzeSentimentC>>(
+            'llamafu_analyze_sentiment')
         .asFunction<LlamafuAnalyzeSentimentDart>();
     _llamafuExtractKeywords = _dylib
-        .lookup<NativeFunction<LlamafuExtractKeywordsC>>('llamafu_extract_keywords')
+        .lookup<NativeFunction<LlamafuExtractKeywordsC>>(
+            'llamafu_extract_keywords')
         .asFunction<LlamafuExtractKeywordsDart>();
     _llamafuTextSummarize = _dylib
         .lookup<NativeFunction<LlamafuTextSummarizeC>>('llamafu_text_summarize')
@@ -1293,13 +1425,16 @@ final class LlamafuBindings {
 
     // Structured output
     _llamafuGenerateStructured = _dylib
-        .lookup<NativeFunction<LlamafuGenerateStructuredC>>('llamafu_generate_structured')
+        .lookup<NativeFunction<LlamafuGenerateStructuredC>>(
+            'llamafu_generate_structured')
         .asFunction<LlamafuGenerateStructuredDart>();
     _llamafuValidateJsonSchema = _dylib
-        .lookup<NativeFunction<LlamafuValidateJsonSchemaC>>('llamafu_validate_json_schema')
+        .lookup<NativeFunction<LlamafuValidateJsonSchemaC>>(
+            'llamafu_validate_json_schema')
         .asFunction<LlamafuValidateJsonSchemaDart>();
     _llamafuChatApplyTemplate = _dylib
-        .lookup<NativeFunction<LlamafuChatApplyTemplateC>>('llamafu_chat_apply_template')
+        .lookup<NativeFunction<LlamafuChatApplyTemplateC>>(
+            'llamafu_chat_apply_template')
         .asFunction<LlamafuChatApplyTemplateDart>();
 
     // Image processing
@@ -1313,7 +1448,8 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuImageResizeC>>('llamafu_image_resize')
         .asFunction<LlamafuImageResizeDart>();
     _llamafuImageToBase64 = _dylib
-        .lookup<NativeFunction<LlamafuImageToBase64C>>('llamafu_image_to_base64')
+        .lookup<NativeFunction<LlamafuImageToBase64C>>(
+            'llamafu_image_to_base64')
         .asFunction<LlamafuImageToBase64Dart>();
 
     // Audio processing
@@ -1326,13 +1462,16 @@ final class LlamafuBindings {
 
     // Enhanced LoRA
     _llamafuGetLoraAdapterInfo = _dylib
-        .lookup<NativeFunction<LlamafuGetLoraAdapterInfoC>>('llamafu_get_lora_adapter_info')
+        .lookup<NativeFunction<LlamafuGetLoraAdapterInfoC>>(
+            'llamafu_get_lora_adapter_info')
         .asFunction<LlamafuGetLoraAdapterInfoDart>();
     _llamafuListLoraAdapters = _dylib
-        .lookup<NativeFunction<LlamafuListLoraAdaptersC>>('llamafu_list_lora_adapters')
+        .lookup<NativeFunction<LlamafuListLoraAdaptersC>>(
+            'llamafu_list_lora_adapters')
         .asFunction<LlamafuListLoraAdaptersDart>();
     _llamafuValidateLoraCompatibility = _dylib
-        .lookup<NativeFunction<LlamafuValidateLoraCompatibilityC>>('llamafu_validate_lora_compatibility')
+        .lookup<NativeFunction<LlamafuValidateLoraCompatibilityC>>(
+            'llamafu_validate_lora_compatibility')
         .asFunction<LlamafuValidateLoraCompatibilityDart>();
 
     // Utility
@@ -1343,10 +1482,12 @@ final class LlamafuBindings {
         .lookup<NativeFunction<LlamafuFreeTokensC>>('llamafu_free_tokens')
         .asFunction<LlamafuFreeTokensDart>();
     _llamafuFreeEmbeddings = _dylib
-        .lookup<NativeFunction<LlamafuFreeEmbeddingsC>>('llamafu_free_embeddings')
+        .lookup<NativeFunction<LlamafuFreeEmbeddingsC>>(
+            'llamafu_free_embeddings')
         .asFunction<LlamafuFreeEmbeddingsDart>();
     _llamafuPrintSystemInfo = _dylib
-        .lookup<NativeFunction<LlamafuPrintSystemInfoC>>('llamafu_print_system_info')
+        .lookup<NativeFunction<LlamafuPrintSystemInfoC>>(
+            'llamafu_print_system_info')
         .asFunction<LlamafuPrintSystemInfoDart>();
   }
 
@@ -1397,21 +1538,23 @@ final class LlamafuBindings {
     return DynamicLibrary.process();
   }
 
-  int llamafuInit(Pointer<LlamafuModelParams> params, Pointer<Llamafu> out_llamafu) {
+  int llamafuInit(
+      Pointer<LlamafuModelParams> params, Pointer<Llamafu> out_llamafu) {
     return _llamafuInit(params, out_llamafu);
   }
 
-  int llamafuComplete(
-      Llamafu llamafu, Pointer<LlamafuInferParams> params, Pointer<Pointer<Utf8>> out_result) {
+  int llamafuComplete(Llamafu llamafu, Pointer<LlamafuInferParams> params,
+      Pointer<Pointer<Utf8>> out_result) {
     return _llamafuComplete(llamafu, params, out_result);
   }
 
   int llamafuCompleteWithGrammar(
-      Llamafu llamafu, 
-      Pointer<LlamafuInferParams> params, 
-      Pointer<LlamafuGrammarParams> grammar_params, 
+      Llamafu llamafu,
+      Pointer<LlamafuInferParams> params,
+      Pointer<LlamafuGrammarParams> grammar_params,
       Pointer<Pointer<Utf8>> out_result) {
-    return _llamafuCompleteWithGrammar(llamafu, params, grammar_params, out_result);
+    return _llamafuCompleteWithGrammar(
+        llamafu, params, grammar_params, out_result);
   }
 
   int llamafuCompleteStream(
@@ -1428,11 +1571,14 @@ final class LlamafuBindings {
       Pointer<LlamafuGrammarParams> grammar_params,
       Pointer<NativeFunction<LlamafuStreamCallbackC>> callback,
       Pointer<Void> user_data) {
-    return _llamafuCompleteWithGrammarStream(llamafu, params, grammar_params, callback, user_data);
+    return _llamafuCompleteWithGrammarStream(
+        llamafu, params, grammar_params, callback, user_data);
   }
 
   int llamafuMultimodalComplete(
-      Llamafu llamafu, Pointer<LlamafuMultimodalInferParams> params, Pointer<Pointer<Utf8>> out_result) {
+      Llamafu llamafu,
+      Pointer<LlamafuMultimodalInferParams> params,
+      Pointer<Pointer<Utf8>> out_result) {
     return _llamafuMultimodalComplete(llamafu, params, out_result);
   }
 
@@ -1441,15 +1587,17 @@ final class LlamafuBindings {
       Pointer<LlamafuMultimodalInferParams> params,
       Pointer<NativeFunction<LlamafuStreamCallbackC>> callback,
       Pointer<Void> user_data) {
-    return _llamafuMultimodalCompleteStream(llamafu, params, callback, user_data);
+    return _llamafuMultimodalCompleteStream(
+        llamafu, params, callback, user_data);
   }
 
-  int llamafuLoraAdapterInit(
-      Llamafu llamafu, Pointer<Utf8> lora_path, Pointer<LlamafuLoraAdapter> out_adapter) {
+  int llamafuLoraAdapterInit(Llamafu llamafu, Pointer<Utf8> lora_path,
+      Pointer<LlamafuLoraAdapter> out_adapter) {
     return _llamafuLoraAdapterInit(llamafu, lora_path, out_adapter);
   }
 
-  int llamafuLoraAdapterApply(Llamafu llamafu, LlamafuLoraAdapter adapter, double scale) {
+  int llamafuLoraAdapterApply(
+      Llamafu llamafu, LlamafuLoraAdapter adapter, double scale) {
     return _llamafuLoraAdapterApply(llamafu, adapter, scale);
   }
 
@@ -1465,9 +1613,10 @@ final class LlamafuBindings {
     _llamafuLoraAdapterFree(adapter);
   }
 
-  int llamafuGrammarSamplerInit(
-      Llamafu llamafu, Pointer<Utf8> grammar_str, Pointer<Utf8> grammar_root, Pointer<LlamafuGrammarSampler> out_sampler) {
-    return _llamafuGrammarSamplerInit(llamafu, grammar_str, grammar_root, out_sampler);
+  int llamafuGrammarSamplerInit(Llamafu llamafu, Pointer<Utf8> grammar_str,
+      Pointer<Utf8> grammar_root, Pointer<LlamafuGrammarSampler> out_sampler) {
+    return _llamafuGrammarSamplerInit(
+        llamafu, grammar_str, grammar_root, out_sampler);
   }
 
   void llamafuGrammarSamplerFree(LlamafuGrammarSampler sampler) {
@@ -1479,23 +1628,37 @@ final class LlamafuBindings {
   }
 
   // Tokenization
-  int llamafuTokenize(Llamafu llamafu, Pointer<Utf8> text, int textLen,
-          Pointer<Pointer<Int32>> outTokens, Pointer<Int32> outNTokens,
-          bool addSpecial, bool parseSpecial) =>
-      _llamafuTokenize(llamafu, text, textLen, outTokens, outNTokens, addSpecial, parseSpecial);
+  int llamafuTokenize(
+          Llamafu llamafu,
+          Pointer<Utf8> text,
+          int textLen,
+          Pointer<Pointer<Int32>> outTokens,
+          Pointer<Int32> outNTokens,
+          bool addSpecial,
+          bool parseSpecial) =>
+      _llamafuTokenize(llamafu, text, textLen, outTokens, outNTokens,
+          addSpecial, parseSpecial);
 
-  int llamafuDetokenize(Llamafu llamafu, Pointer<Int32> tokens, int nTokens,
-          Pointer<Pointer<Utf8>> outText, bool removeSpecial, bool unparseSpecial) =>
-      _llamafuDetokenize(llamafu, tokens, nTokens, outText, removeSpecial, unparseSpecial);
+  int llamafuDetokenize(
+          Llamafu llamafu,
+          Pointer<Int32> tokens,
+          int nTokens,
+          Pointer<Pointer<Utf8>> outText,
+          bool removeSpecial,
+          bool unparseSpecial) =>
+      _llamafuDetokenize(
+          llamafu, tokens, nTokens, outText, removeSpecial, unparseSpecial);
 
-  int llamafuTokenToPiece(Llamafu llamafu, int token, Pointer<Pointer<Utf8>> outPiece) =>
+  int llamafuTokenToPiece(
+          Llamafu llamafu, int token, Pointer<Pointer<Utf8>> outPiece) =>
       _llamafuTokenToPiece(llamafu, token, outPiece);
 
   int llamafuTokenBos(Llamafu llamafu) => _llamafuTokenBos(llamafu);
   int llamafuTokenEos(Llamafu llamafu) => _llamafuTokenEos(llamafu);
 
   // Model info
-  int llamafuGetModelInfo(Llamafu llamafu, Pointer<LlamafuModelInfoStruct> outInfo) =>
+  int llamafuGetModelInfo(
+          Llamafu llamafu, Pointer<LlamafuModelInfoStruct> outInfo) =>
       _llamafuGetModelInfo(llamafu, outInfo);
 
   // Embeddings
@@ -1507,22 +1670,29 @@ final class LlamafuBindings {
   void llamafuKvCacheClear(Llamafu llamafu) => _llamafuKvCacheClear(llamafu);
   void llamafuKvCacheSeqRm(Llamafu llamafu, int seqId, int p0, int p1) =>
       _llamafuKvCacheSeqRm(llamafu, seqId, p0, p1);
-  void llamafuKvCacheSeqCp(Llamafu llamafu, int seqIdSrc, int seqIdDst, int p0, int p1) =>
+  void llamafuKvCacheSeqCp(
+          Llamafu llamafu, int seqIdSrc, int seqIdDst, int p0, int p1) =>
       _llamafuKvCacheSeqCp(llamafu, seqIdSrc, seqIdDst, p0, p1);
-  void llamafuKvCacheSeqKeep(Llamafu llamafu, int seqId) => _llamafuKvCacheSeqKeep(llamafu, seqId);
+  void llamafuKvCacheSeqKeep(Llamafu llamafu, int seqId) =>
+      _llamafuKvCacheSeqKeep(llamafu, seqId);
 
   // State management
   int llamafuStateGetSize(Llamafu llamafu) => _llamafuStateGetSize(llamafu);
-  int llamafuStateSaveFile(Llamafu llamafu, Pointer<Utf8> path) => _llamafuStateSaveFile(llamafu, path);
-  int llamafuStateLoadFile(Llamafu llamafu, Pointer<Utf8> path) => _llamafuStateLoadFile(llamafu, path);
+  int llamafuStateSaveFile(Llamafu llamafu, Pointer<Utf8> path) =>
+      _llamafuStateSaveFile(llamafu, path);
+  int llamafuStateLoadFile(Llamafu llamafu, Pointer<Utf8> path) =>
+      _llamafuStateLoadFile(llamafu, path);
 
   // Performance
-  int llamafuGetPerfStats(Llamafu llamafu, Pointer<LlamafuPerfStatsStruct> outStats) =>
+  int llamafuGetPerfStats(
+          Llamafu llamafu, Pointer<LlamafuPerfStatsStruct> outStats) =>
       _llamafuGetPerfStats(llamafu, outStats);
-  int llamafuGetTimings(Llamafu llamafu, Pointer<LlamafuTimingsStruct> outTimings) =>
+  int llamafuGetTimings(
+          Llamafu llamafu, Pointer<LlamafuTimingsStruct> outTimings) =>
       _llamafuGetTimings(llamafu, outTimings);
   void llamafuResetTimings(Llamafu llamafu) => _llamafuResetTimings(llamafu);
-  int llamafuGetMemoryUsage(Llamafu llamafu, Pointer<LlamafuMemoryUsageStruct> outUsage) =>
+  int llamafuGetMemoryUsage(
+          Llamafu llamafu, Pointer<LlamafuMemoryUsageStruct> outUsage) =>
       _llamafuGetMemoryUsage(llamafu, outUsage);
   int llamafuBenchModel(Llamafu llamafu, int nThreads, int nPredict,
           Pointer<LlamafuBenchResultStruct> outResult) =>
@@ -1533,67 +1703,105 @@ final class LlamafuBindings {
 
   // Samplers
   LlamafuSamplerHandle llamafuSamplerChainInit() => _llamafuSamplerChainInit();
-  void llamafuSamplerChainAdd(LlamafuSamplerHandle chain, LlamafuSamplerHandle sampler) =>
+  void llamafuSamplerChainAdd(
+          LlamafuSamplerHandle chain, LlamafuSamplerHandle sampler) =>
       _llamafuSamplerChainAdd(chain, sampler);
-  void llamafuSamplerFree(LlamafuSamplerHandle sampler) => _llamafuSamplerFree(sampler);
-  LlamafuSamplerHandle llamafuSamplerInitGreedy() => _llamafuSamplerInitGreedy();
-  LlamafuSamplerHandle llamafuSamplerInitDist(int seed) => _llamafuSamplerInitDist(seed);
-  LlamafuSamplerHandle llamafuSamplerInitTopK(int k) => _llamafuSamplerInitTopK(k);
-  LlamafuSamplerHandle llamafuSamplerInitTopP(double p, int minKeep) => _llamafuSamplerInitTopP(p, minKeep);
-  LlamafuSamplerHandle llamafuSamplerInitMinP(double p, int minKeep) => _llamafuSamplerInitMinP(p, minKeep);
-  LlamafuSamplerHandle llamafuSamplerInitTemp(double temp) => _llamafuSamplerInitTemp(temp);
-  int llamafuSamplerSample(LlamafuSamplerHandle sampler, Llamafu llamafu, int idx) =>
+  void llamafuSamplerFree(LlamafuSamplerHandle sampler) =>
+      _llamafuSamplerFree(sampler);
+  LlamafuSamplerHandle llamafuSamplerInitGreedy() =>
+      _llamafuSamplerInitGreedy();
+  LlamafuSamplerHandle llamafuSamplerInitDist(int seed) =>
+      _llamafuSamplerInitDist(seed);
+  LlamafuSamplerHandle llamafuSamplerInitTopK(int k) =>
+      _llamafuSamplerInitTopK(k);
+  LlamafuSamplerHandle llamafuSamplerInitTopP(double p, int minKeep) =>
+      _llamafuSamplerInitTopP(p, minKeep);
+  LlamafuSamplerHandle llamafuSamplerInitMinP(double p, int minKeep) =>
+      _llamafuSamplerInitMinP(p, minKeep);
+  LlamafuSamplerHandle llamafuSamplerInitTemp(double temp) =>
+      _llamafuSamplerInitTemp(temp);
+  int llamafuSamplerSample(
+          LlamafuSamplerHandle sampler, Llamafu llamafu, int idx) =>
       _llamafuSamplerSample(sampler, llamafu, idx);
-  void llamafuSamplerAccept(LlamafuSamplerHandle sampler, int token) => _llamafuSamplerAccept(sampler, token);
-  void llamafuSamplerReset(LlamafuSamplerHandle sampler) => _llamafuSamplerReset(sampler);
+  void llamafuSamplerAccept(LlamafuSamplerHandle sampler, int token) =>
+      _llamafuSamplerAccept(sampler, token);
+  void llamafuSamplerReset(LlamafuSamplerHandle sampler) =>
+      _llamafuSamplerReset(sampler);
 
   // Batch
   LlamafuBatchHandle llamafuBatchInit(int nTokensMax, int embd, int nSeqMax) =>
       _llamafuBatchInit(nTokensMax, embd, nSeqMax);
   void llamafuBatchFree(LlamafuBatchHandle batch) => _llamafuBatchFree(batch);
   void llamafuBatchClear(LlamafuBatchHandle batch) => _llamafuBatchClear(batch);
-  int llamafuDecode(Llamafu llamafu, LlamafuBatchHandle batch) => _llamafuDecode(llamafu, batch);
+  int llamafuDecode(Llamafu llamafu, LlamafuBatchHandle batch) =>
+      _llamafuDecode(llamafu, batch);
 
   // Logits
-  Pointer<Float> llamafuGetLogits(Llamafu llamafu) => _llamafuGetLogits(llamafu);
-  Pointer<Float> llamafuGetLogitsIth(Llamafu llamafu, int i) => _llamafuGetLogitsIth(llamafu, i);
+  Pointer<Float> llamafuGetLogits(Llamafu llamafu) =>
+      _llamafuGetLogits(llamafu);
+  Pointer<Float> llamafuGetLogitsIth(Llamafu llamafu, int i) =>
+      _llamafuGetLogitsIth(llamafu, i);
 
   // Chat session
   int llamafuChatSessionCreate(Llamafu llamafu, Pointer<Utf8> systemPrompt,
           Pointer<LlamafuChatSession> outSession) =>
       _llamafuChatSessionCreate(llamafu, systemPrompt, outSession);
-  int llamafuChatSessionComplete(LlamafuChatSession session, Pointer<Utf8> userMessage,
-          Pointer<LlamafuMediaInput> mediaInputs, int nMediaInputs,
+  int llamafuChatSessionComplete(
+          LlamafuChatSession session,
+          Pointer<Utf8> userMessage,
+          Pointer<LlamafuMediaInput> mediaInputs,
+          int nMediaInputs,
           Pointer<Pointer<Utf8>> outResponse) =>
-      _llamafuChatSessionComplete(session, userMessage, mediaInputs, nMediaInputs, outResponse);
-  int llamafuChatSessionGetHistory(LlamafuChatSession session, Pointer<Pointer<Utf8>> outHistoryJson) =>
+      _llamafuChatSessionComplete(
+          session, userMessage, mediaInputs, nMediaInputs, outResponse);
+  int llamafuChatSessionGetHistory(
+          LlamafuChatSession session, Pointer<Pointer<Utf8>> outHistoryJson) =>
       _llamafuChatSessionGetHistory(session, outHistoryJson);
-  void llamafuChatSessionFree(LlamafuChatSession session) => _llamafuChatSessionFree(session);
+  void llamafuChatSessionFree(LlamafuChatSession session) =>
+      _llamafuChatSessionFree(session);
 
   // Text analysis
-  int llamafuDetectLanguage(Llamafu llamafu, Pointer<Utf8> text,
-          Pointer<Pointer<Utf8>> outLanguageCode, Pointer<Float> outConfidence) =>
+  int llamafuDetectLanguage(
+          Llamafu llamafu,
+          Pointer<Utf8> text,
+          Pointer<Pointer<Utf8>> outLanguageCode,
+          Pointer<Float> outConfidence) =>
       _llamafuDetectLanguage(llamafu, text, outLanguageCode, outConfidence);
-  int llamafuAnalyzeSentiment(Llamafu llamafu, Pointer<Utf8> text,
-          Pointer<Float> outPositive, Pointer<Float> outNegative, Pointer<Float> outNeutral) =>
-      _llamafuAnalyzeSentiment(llamafu, text, outPositive, outNegative, outNeutral);
-  int llamafuExtractKeywords(Llamafu llamafu, Pointer<Utf8> text, int maxKeywords,
-          Pointer<Pointer<Utf8>> outKeywordsJson) =>
+  int llamafuAnalyzeSentiment(
+          Llamafu llamafu,
+          Pointer<Utf8> text,
+          Pointer<Float> outPositive,
+          Pointer<Float> outNegative,
+          Pointer<Float> outNeutral) =>
+      _llamafuAnalyzeSentiment(
+          llamafu, text, outPositive, outNegative, outNeutral);
+  int llamafuExtractKeywords(Llamafu llamafu, Pointer<Utf8> text,
+          int maxKeywords, Pointer<Pointer<Utf8>> outKeywordsJson) =>
       _llamafuExtractKeywords(llamafu, text, maxKeywords, outKeywordsJson);
   int llamafuTextSummarize(Llamafu llamafu, Pointer<Utf8> text, int maxLength,
           Pointer<Utf8> style, Pointer<Pointer<Utf8>> outSummary) =>
       _llamafuTextSummarize(llamafu, text, maxLength, style, outSummary);
 
   // Structured output
-  int llamafuGenerateStructured(Llamafu llamafu, Pointer<Utf8> prompt,
-          Pointer<LlamafuStructuredOutputStruct> outputConfig, Pointer<Pointer<Utf8>> outResult) =>
+  int llamafuGenerateStructured(
+          Llamafu llamafu,
+          Pointer<Utf8> prompt,
+          Pointer<LlamafuStructuredOutputStruct> outputConfig,
+          Pointer<Pointer<Utf8>> outResult) =>
       _llamafuGenerateStructured(llamafu, prompt, outputConfig, outResult);
   int llamafuValidateJsonSchema(Pointer<Utf8> jsonString, Pointer<Utf8> schema,
           Pointer<Bool> outIsValid, Pointer<Pointer<Utf8>> outErrorMessage) =>
-      _llamafuValidateJsonSchema(jsonString, schema, outIsValid, outErrorMessage);
-  int llamafuChatApplyTemplate(Llamafu llamafu, Pointer<Utf8> tmpl, Pointer<Pointer<Utf8>> messages,
-          int nMessages, bool addAss, Pointer<Pointer<Utf8>> outFormatted) =>
-      _llamafuChatApplyTemplate(llamafu, tmpl, messages, nMessages, addAss, outFormatted);
+      _llamafuValidateJsonSchema(
+          jsonString, schema, outIsValid, outErrorMessage);
+  int llamafuChatApplyTemplate(
+          Llamafu llamafu,
+          Pointer<Utf8> tmpl,
+          Pointer<Pointer<Utf8>> messages,
+          int nMessages,
+          bool addAss,
+          Pointer<Pointer<Utf8>> outFormatted) =>
+      _llamafuChatApplyTemplate(
+          llamafu, tmpl, messages, nMessages, addAss, outFormatted);
 
   // Image processing
   int llamafuImageValidate(Pointer<LlamafuMediaInput> input,
@@ -1602,34 +1810,53 @@ final class LlamafuBindings {
   int llamafuImageProcess(Llamafu llamafu, Pointer<LlamafuMediaInput> input,
           Pointer<LlamafuImageProcessResultStruct> outResult) =>
       _llamafuImageProcess(llamafu, input, outResult);
-  int llamafuImageResize(Pointer<LlamafuMediaInput> input, int targetWidth, int targetHeight,
-          bool maintainAspectRatio, Pointer<LlamafuMediaInput> outResized) =>
-      _llamafuImageResize(input, targetWidth, targetHeight, maintainAspectRatio, outResized);
-  int llamafuImageToBase64(Pointer<LlamafuMediaInput> input, int format, Pointer<Pointer<Utf8>> outBase64) =>
+  int llamafuImageResize(
+          Pointer<LlamafuMediaInput> input,
+          int targetWidth,
+          int targetHeight,
+          bool maintainAspectRatio,
+          Pointer<LlamafuMediaInput> outResized) =>
+      _llamafuImageResize(
+          input, targetWidth, targetHeight, maintainAspectRatio, outResized);
+  int llamafuImageToBase64(Pointer<LlamafuMediaInput> input, int format,
+          Pointer<Pointer<Utf8>> outBase64) =>
       _llamafuImageToBase64(input, format, outBase64);
 
   // Audio processing
   int llamafuAudioProcess(Llamafu llamafu, Pointer<LlamafuMediaInput> input,
           Pointer<LlamafuAudioProcessResultStruct> outResult) =>
       _llamafuAudioProcess(llamafu, input, outResult);
-  int llamafuAudioResample(Pointer<Float> inputSamples, int nInputSamples, int inputRate, int targetRate,
-          Pointer<Pointer<Float>> outSamples, Pointer<IntPtr> outNSamples) =>
-      _llamafuAudioResample(inputSamples, nInputSamples, inputRate, targetRate, outSamples, outNSamples);
+  int llamafuAudioResample(
+          Pointer<Float> inputSamples,
+          int nInputSamples,
+          int inputRate,
+          int targetRate,
+          Pointer<Pointer<Float>> outSamples,
+          Pointer<IntPtr> outNSamples) =>
+      _llamafuAudioResample(inputSamples, nInputSamples, inputRate, targetRate,
+          outSamples, outNSamples);
 
   // Enhanced LoRA
   int llamafuGetLoraAdapterInfo(Llamafu llamafu, LlamafuLoraAdapter adapter,
           Pointer<LlamafuLoraAdapterInfoStruct> outInfo) =>
       _llamafuGetLoraAdapterInfo(llamafu, adapter, outInfo);
-  int llamafuListLoraAdapters(Llamafu llamafu, Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> outAdapters,
+  int llamafuListLoraAdapters(
+          Llamafu llamafu,
+          Pointer<Pointer<LlamafuLoraAdapterInfoStruct>> outAdapters,
           Pointer<IntPtr> outNAdapters) =>
       _llamafuListLoraAdapters(llamafu, outAdapters, outNAdapters);
-  int llamafuValidateLoraCompatibility(Llamafu llamafu, Pointer<Utf8> loraPath,
-          Pointer<Bool> outIsCompatible, Pointer<Pointer<Utf8>> outErrorMessage) =>
-      _llamafuValidateLoraCompatibility(llamafu, loraPath, outIsCompatible, outErrorMessage);
+  int llamafuValidateLoraCompatibility(
+          Llamafu llamafu,
+          Pointer<Utf8> loraPath,
+          Pointer<Bool> outIsCompatible,
+          Pointer<Pointer<Utf8>> outErrorMessage) =>
+      _llamafuValidateLoraCompatibility(
+          llamafu, loraPath, outIsCompatible, outErrorMessage);
 
   // Utility
   void llamafuFreeString(Pointer<Utf8> str) => _llamafuFreeString(str);
   void llamafuFreeTokens(Pointer<Int32> tokens) => _llamafuFreeTokens(tokens);
-  void llamafuFreeEmbeddings(Pointer<Float> embeddings) => _llamafuFreeEmbeddings(embeddings);
+  void llamafuFreeEmbeddings(Pointer<Float> embeddings) =>
+      _llamafuFreeEmbeddings(embeddings);
   Pointer<Utf8> llamafuPrintSystemInfo() => _llamafuPrintSystemInfo();
 }

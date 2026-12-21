@@ -1,4 +1,6 @@
+import 'dart:convert' show jsonDecode;
 import 'dart:io';
+import 'dart:math' show Random;
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamafu/llamafu.dart';
@@ -15,10 +17,12 @@ class TestHelpers {
 
     // Create mock model files
     _mockModelFile = File('${_tempDir.path}/test_model.gguf');
-    await _mockModelFile.writeAsBytes(TestFixtures.createMockGGUFModel(sizeMB: 10));
+    await _mockModelFile
+        .writeAsBytes(TestFixtures.createMockGGUFModel(sizeMB: 10));
 
     _mockMmprojFile = File('${_tempDir.path}/test_mmproj.gguf');
-    await _mockMmprojFile.writeAsBytes(TestFixtures.createMockGGUFModel(sizeMB: 5));
+    await _mockMmprojFile
+        .writeAsBytes(TestFixtures.createMockGGUFModel(sizeMB: 5));
 
     // Create mock LoRA files
     for (int i = 0; i < 3; i++) {
@@ -28,11 +32,13 @@ class TestHelpers {
 
     // Create test images
     final pngFile = File('${_tempDir.path}/test_image.png');
-    await pngFile.writeAsBytes(TestFixtures.createMockPNGImage(width: 512, height: 512));
+    await pngFile
+        .writeAsBytes(TestFixtures.createMockPNGImage(width: 512, height: 512));
 
     // Create test audio
     final wavFile = File('${_tempDir.path}/test_audio.wav');
-    await wavFile.writeAsBytes(TestFixtures.createMockWAVAudio(durationSeconds: 5.0));
+    await wavFile
+        .writeAsBytes(TestFixtures.createMockWAVAudio(durationSeconds: 5.0));
   }
 
   /// Cleans up test environment
@@ -51,17 +57,18 @@ class TestHelpers {
   /// Gets the temporary directory path
   static String get tempDirPath => _tempDir.path;
 
-  /// Creates a test Llamafu instance with default parameters
-  static Future<Llamafu> createTestLlamafu({
+  /// Creates a test Llamafu instance with default parameters.
+  ///
+  /// Returns null when initialization fails, which is expected with the mock
+  /// model files (they are not loadable GGUF models).
+  static Future<Llamafu?> createTestLlamafu({
     int contextSize = 1024,
     int threads = 2,
     bool useGpu = false,
     bool multimodal = false,
   }) async {
-    final llamafu = Llamafu();
-
     try {
-      await llamafu.init(
+      return await Llamafu.init(
         modelPath: mockModelPath,
         mmprojPath: multimodal ? mockMmprojPath : null,
         contextSize: contextSize,
@@ -71,9 +78,8 @@ class TestHelpers {
     } catch (e) {
       // Expected with mock model files
       print('Mock model initialization (expected): $e');
+      return null;
     }
-
-    return llamafu;
   }
 
   /// Asserts that an operation completes within a specified time
@@ -91,7 +97,8 @@ class TestHelpers {
 
     print('$desc completed in ${elapsed.inMilliseconds}ms');
     expect(elapsed, lessThan(maxDuration),
-        reason: '$desc took ${elapsed.inMilliseconds}ms, expected less than ${maxDuration.inMilliseconds}ms');
+        reason:
+            '$desc took ${elapsed.inMilliseconds}ms, expected less than ${maxDuration.inMilliseconds}ms');
 
     return result;
   }
@@ -122,9 +129,10 @@ class TestHelpers {
     final memoryDelta = finalMemory - initialMemory;
     final desc = description ?? 'Operation';
 
-    print('$desc memory usage: ${memoryDelta / 1024 / 1024:.2f} MB delta');
-    print('  Initial: ${initialMemory / 1024 / 1024:.2f} MB');
-    print('  Final: ${finalMemory / 1024 / 1024:.2f} MB');
+    print(
+        '$desc memory usage: ${(memoryDelta / 1024 / 1024).toStringAsFixed(2)} MB delta');
+    print('  Initial: ${(initialMemory / 1024 / 1024).toStringAsFixed(2)} MB');
+    print('  Final: ${(finalMemory / 1024 / 1024).toStringAsFixed(2)} MB');
 
     return result;
   }
@@ -154,7 +162,8 @@ class TestHelpers {
       memoryUsages.add(finalMemory - initialMemory);
 
       if (maxDuration != null && stopwatch.elapsed > maxDuration) {
-        fail('Iteration $i took ${stopwatch.elapsed.inMilliseconds}ms, exceeded limit of ${maxDuration.inMilliseconds}ms');
+        fail(
+            'Iteration $i took ${stopwatch.elapsed.inMilliseconds}ms, exceeded limit of ${maxDuration.inMilliseconds}ms');
       }
     }
 
@@ -179,7 +188,10 @@ class TestHelpers {
 
     // Check PNG signature
     if (data.length >= 8 &&
-        data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47) {
+        data[0] == 0x89 &&
+        data[1] == 0x50 &&
+        data[2] == 0x4E &&
+        data[3] == 0x47) {
       return true;
     }
 
@@ -191,7 +203,9 @@ class TestHelpers {
     // Check GIF signature
     if (data.length >= 6) {
       final gifSig1 = data[0] == 0x47 && data[1] == 0x49 && data[2] == 0x46;
-      final gifSig2 = data[3] == 0x38 && (data[4] == 0x37 || data[4] == 0x39) && data[5] == 0x61;
+      final gifSig2 = data[3] == 0x38 &&
+          (data[4] == 0x37 || data[4] == 0x39) &&
+          data[5] == 0x61;
       if (gifSig1 && gifSig2) return true;
     }
 
@@ -208,8 +222,14 @@ class TestHelpers {
     if (data.length < 12) return false;
 
     // Check WAV signature
-    if (data[0] == 0x52 && data[1] == 0x49 && data[2] == 0x46 && data[3] == 0x46 &&
-        data[8] == 0x57 && data[9] == 0x41 && data[10] == 0x56 && data[11] == 0x45) {
+    if (data[0] == 0x52 &&
+        data[1] == 0x49 &&
+        data[2] == 0x46 &&
+        data[3] == 0x46 &&
+        data[8] == 0x57 &&
+        data[9] == 0x41 &&
+        data[10] == 0x56 &&
+        data[11] == 0x45) {
       return true;
     }
 
@@ -223,7 +243,10 @@ class TestHelpers {
 
     // Check OGG signature
     if (data.length >= 4 &&
-        data[0] == 0x4F && data[1] == 0x67 && data[2] == 0x67 && data[3] == 0x53) {
+        data[0] == 0x4F &&
+        data[1] == 0x67 &&
+        data[2] == 0x67 &&
+        data[3] == 0x53) {
       return true;
     }
 
@@ -237,7 +260,8 @@ class TestHelpers {
     int concurrentCount, {
     Duration? timeout,
   }) async {
-    print('Running stress test: $name (${concurrentCount} concurrent operations)');
+    print(
+        'Running stress test: $name (${concurrentCount} concurrent operations)');
 
     final futures = List.generate(concurrentCount, (i) async {
       try {
@@ -256,7 +280,8 @@ class TestHelpers {
 
     stopwatch.stop();
 
-    print('Stress test completed: ${results.length}/${concurrentCount} successful in ${stopwatch.elapsedMilliseconds}ms');
+    print(
+        'Stress test completed: ${results.length}/${concurrentCount} successful in ${stopwatch.elapsedMilliseconds}ms');
 
     return results;
   }
@@ -266,7 +291,10 @@ class TestHelpers {
     if (data.length < 16) return false;
 
     // Check for mock LoRA signature
-    return data[0] == 0x4C && data[1] == 0x6F && data[2] == 0x52 && data[3] == 0x41;
+    return data[0] == 0x4C &&
+        data[1] == 0x6F &&
+        data[2] == 0x52 &&
+        data[3] == 0x41;
   }
 
   /// Generates test data for various scenarios
@@ -276,7 +304,8 @@ class TestHelpers {
     switch (scenarioType) {
       case 'text_generation':
         return {
-          'prompt': TestFixtures.testPrompts[random.nextInt(TestFixtures.testPrompts.length)],
+          'prompt': TestFixtures
+              .testPrompts[random.nextInt(TestFixtures.testPrompts.length)],
           'max_tokens': [50, 100, 200, 500][random.nextInt(4)],
           'temperature': [0.1, 0.3, 0.5, 0.7, 0.9][random.nextInt(5)],
           'top_p': [0.3, 0.5, 0.7, 0.9, 1.0][random.nextInt(5)],
@@ -285,7 +314,8 @@ class TestHelpers {
 
       case 'multimodal':
         return {
-          'prompt': TestFixtures.multimodalPrompts[random.nextInt(TestFixtures.multimodalPrompts.length)],
+          'prompt': TestFixtures.multimodalPrompts[
+              random.nextInt(TestFixtures.multimodalPrompts.length)],
           'image_data': TestFixtures.createMockPNGImage(
             width: [224, 512, 1024][random.nextInt(3)],
             height: [224, 512, 1024][random.nextInt(3)],
@@ -317,7 +347,8 @@ class TestHelpers {
   }
 
   /// Validates test results against expected criteria
-  static void validateTestResult(Map<String, dynamic> result, Map<String, dynamic> criteria) {
+  static void validateTestResult(
+      Map<String, dynamic> result, Map<String, dynamic> criteria) {
     for (final entry in criteria.entries) {
       final key = entry.key;
       final expectedValue = entry.value;
@@ -327,19 +358,23 @@ class TestHelpers {
       if (expectedValue is num) {
         expect(result[key], isA<num>(), reason: 'Expected $key to be numeric');
         if (expectedValue > 0) {
-          expect(result[key], greaterThan(0), reason: 'Expected $key to be positive');
+          expect(result[key], greaterThan(0),
+              reason: 'Expected $key to be positive');
         }
       } else if (expectedValue is String) {
-        expect(result[key], isA<String>(), reason: 'Expected $key to be string');
+        expect(result[key], isA<String>(),
+            reason: 'Expected $key to be string');
         if (expectedValue.isNotEmpty) {
-          expect(result[key], isNotEmpty, reason: 'Expected $key to be non-empty');
+          expect(result[key], isNotEmpty,
+              reason: 'Expected $key to be non-empty');
         }
       } else if (expectedValue is bool) {
         expect(result[key], isA<bool>(), reason: 'Expected $key to be boolean');
       } else if (expectedValue is List) {
         expect(result[key], isA<List>(), reason: 'Expected $key to be list');
         if (expectedValue.isNotEmpty) {
-          expect(result[key], isNotEmpty, reason: 'Expected $key to be non-empty list');
+          expect(result[key], isNotEmpty,
+              reason: 'Expected $key to be non-empty list');
         }
       }
     }
@@ -404,13 +439,11 @@ class BenchmarkResult {
     print('  Average time: ${averageTime.inMilliseconds}ms');
     print('  Min time: ${minTime.inMilliseconds}ms');
     print('  Max time: ${maxTime.inMilliseconds}ms');
-    print('  Average memory: ${averageMemoryUsage / 1024 / 1024:.2f} MB');
-    print('  Min memory: ${minMemoryUsage / 1024 / 1024:.2f} MB');
-    print('  Max memory: ${maxMemoryUsage / 1024 / 1024:.2f} MB');
+    print(
+        '  Average memory: ${(averageMemoryUsage / 1024 / 1024).toStringAsFixed(2)} MB');
+    print(
+        '  Min memory: ${(minMemoryUsage / 1024 / 1024).toStringAsFixed(2)} MB');
+    print(
+        '  Max memory: ${(maxMemoryUsage / 1024 / 1024).toStringAsFixed(2)} MB');
   }
 }
-
-/// Import required for JSON decoding
-// ignore: depend_on_referenced_packages
-import 'dart:convert' show jsonDecode;
-import 'dart:math' show Random;

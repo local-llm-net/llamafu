@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamafu/llamafu.dart';
 
@@ -35,8 +34,10 @@ void main() {
 
     setUpAll(() async {
       if (!modelExists()) {
-        print('⚠️  Skipping real model tests - model not found at: $testModelPath');
-        print('   Set LLAMAFU_TEST_MODEL environment variable or place model in test/fixtures/models/');
+        print(
+            '⚠️  Skipping real model tests - model not found at: $testModelPath');
+        print(
+            '   Set LLAMAFU_TEST_MODEL environment variable or place model in test/fixtures/models/');
         return;
       }
 
@@ -313,10 +314,13 @@ void main() {
       expect(result.generationTokens, greaterThan(0));
 
       print('Benchmark Results:');
-      print('  Prompt: ${result.promptTokens} tokens in ${result.promptTimeMs.toStringAsFixed(2)} ms');
-      print('  Generation: ${result.generationTokens} tokens in ${result.generationTimeMs.toStringAsFixed(2)} ms');
+      print(
+          '  Prompt: ${result.promptTokens} tokens in ${result.promptTimeMs.toStringAsFixed(2)} ms');
+      print(
+          '  Generation: ${result.generationTokens} tokens in ${result.generationTimeMs.toStringAsFixed(2)} ms');
       print('  Prompt speed: ${result.promptSpeedTps.toStringAsFixed(2)} t/s');
-      print('  Generation speed: ${result.generationSpeedTps.toStringAsFixed(2)} t/s');
+      print(
+          '  Generation speed: ${result.generationSpeedTps.toStringAsFixed(2)} t/s');
     });
 
     test('Thread configuration', () {
@@ -457,15 +461,18 @@ void main() {
       expect(detection.confidence, greaterThan(0));
 
       print('Text: "Hello, how are you?"');
-      print('Detected: ${detection.languageCode} (confidence: ${detection.confidence})');
+      print(
+          'Detected: ${detection.languageCode} (confidence: ${detection.confidence})');
     });
 
     test('Sentiment analysis', () {
       if (!modelExists()) return;
 
-      final sentiment = llamafu!.analyzeSentiment('I love this product! It is amazing!');
+      final sentiment =
+          llamafu!.analyzeSentiment('I love this product! It is amazing!');
 
-      expect(sentiment.positive + sentiment.negative + sentiment.neutral, closeTo(1.0, 0.1));
+      expect(sentiment.positive + sentiment.negative + sentiment.neutral,
+          closeTo(1.0, 0.1));
 
       print('Text: "I love this product! It is amazing!"');
       print('Sentiment: ${sentiment.dominantSentiment}');
@@ -477,7 +484,8 @@ void main() {
     test('Keyword extraction', () {
       if (!modelExists()) return;
 
-      final text = 'Machine learning and artificial intelligence are transforming technology.';
+      final text =
+          'Machine learning and artificial intelligence are transforming technology.';
       final keywords = llamafu!.extractKeywords(text, maxKeywords: 5);
 
       expect(keywords, isNotEmpty);
@@ -528,7 +536,7 @@ void main() {
       ];
 
       final formatted = llamafu!.applyChatTemplate(
-        '',  // Use model's default template
+        '', // Use model's default template
         messages,
         addAssistant: true,
       );

@@ -11,32 +11,32 @@ void main() {
       expect(true, true);
     });
   });
-  
+
   group('Multi-modal Support', () {
     test('Media types are defined correctly', () {
       expect(LlamafuMediaType.TEXT, 0);
       expect(LlamafuMediaType.IMAGE, 1);
       expect(LlamafuMediaType.AUDIO, 2);
     });
-    
+
     test('Error codes include multi-modal support', () {
       expect(LLAMAFU_ERROR_MULTIMODAL_NOT_SUPPORTED, -5);
     });
   });
-  
+
   group('LoRA Support', () {
     test('Error codes include LoRA support', () {
       expect(LLAMAFU_ERROR_LORA_LOAD_FAILED, -6);
       expect(LLAMAFU_ERROR_LORA_NOT_FOUND, -7);
     });
   });
-  
+
   group('Constrained Generation Support', () {
     test('Error codes include constrained generation support', () {
       expect(LLAMAFU_ERROR_GRAMMAR_INIT_FAILED, -8);
     });
   });
-  
+
   group('Structs', () {
     test('LlamafuModelParams has correct fields', () {
       final modelParams = malloc<LlamafuModelParams>();
@@ -47,7 +47,7 @@ void main() {
       expect(modelParams.ref.use_gpu, isNotNull);
       malloc.free(modelParams);
     });
-    
+
     test('LlamafuInferParams has correct fields', () {
       final inferParams = malloc<LlamafuInferParams>();
       expect(inferParams.ref.prompt, isNotNull);
@@ -55,14 +55,14 @@ void main() {
       expect(inferParams.ref.temperature, isNotNull);
       malloc.free(inferParams);
     });
-    
+
     test('LlamafuGrammarParams has correct fields', () {
       final grammarParams = malloc<LlamafuGrammarParams>();
       expect(grammarParams.ref.grammar_str, isNotNull);
       expect(grammarParams.ref.grammar_root, isNotNull);
       malloc.free(grammarParams);
     });
-    
+
     test('LlamafuMediaInput has correct fields', () {
       final mediaInput = malloc<LlamafuMediaInput>();
       expect(mediaInput.ref.type, isNotNull);
@@ -70,7 +70,7 @@ void main() {
       expect(mediaInput.ref.data_size, isNotNull);
       malloc.free(mediaInput);
     });
-    
+
     test('LlamafuMultimodalInferParams has correct fields', () {
       final multimodalParams = malloc<LlamafuMultimodalInferParams>();
       expect(multimodalParams.ref.prompt, isNotNull);
