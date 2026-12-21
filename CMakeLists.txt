@@ -311,6 +311,21 @@ if(BUILD_TESTING)
     add_executable(llamafu_test_sizes test/native/test_sizes.cpp)
     target_include_directories(llamafu_test_sizes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/android/src/main/cpp)
     add_test(NAME llamafu_test_sizes COMMAND llamafu_test_sizes)
+
+    # Grammar-constrained completion. The generation checks need a model in
+    # LLAMAFU_TEST_MODEL; without one the test reports as skipped.
+    add_executable(llamafu_test_grammar test/native/test_grammar.cpp)
+    target_include_directories(llamafu_test_grammar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/android/src/main/cpp)
+    target_link_libraries(llamafu_test_grammar PRIVATE llamafu_native)
+    if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
+        # llama.cpp builds DLLs; put them next to the test so it can start.
+        add_custom_command(TARGET llamafu_test_grammar POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:llamafu_test_grammar> $<TARGET_FILE_DIR:llamafu_test_grammar>
+            COMMAND_EXPAND_LISTS)
+    endif()
+    add_test(NAME llamafu_test_grammar COMMAND llamafu_test_grammar)
+    set_tests_properties(llamafu_test_grammar PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
 # Install headers

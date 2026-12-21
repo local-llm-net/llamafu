@@ -400,6 +400,21 @@ jobs:
         export TEST_MODEL_PATH="test_models/small_model.gguf"
         flutter test test/integration/ --name="RealModel"
 
+    - name: Setup CMake
+      uses: jwlawson/actions-setup-cmake@v2.2
+      with:
+        cmake-version: ${{ env.CMAKE_VERSION }}
+
+    # llama.cpp's 1 MB test model is enough: the grammar, not the model,
+    # decides what can be sampled.
+    - name: Run native grammar test with a real model
+      run: |
+        curl -sSfL -o test_models/stories260K.gguf https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf
+        cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        cmake --build build --target llamafu_test_grammar --parallel
+        cd build
+        LLAMAFU_TEST_MODEL="$GITHUB_WORKSPACE/test_models/stories260K.gguf" ctest -R llamafu_test_grammar --output-on-failure
+
   # Collect and report results
   results:
     name: Test Results
