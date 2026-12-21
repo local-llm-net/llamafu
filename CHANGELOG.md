@@ -1,3 +1,11 @@
+## Unreleased
+
+- Fix: `llamafu_image_process` now returns one embedding per output token of
+  the vision encoder (it used to allocate a single embedding), and reports the
+  full length in `n_embeddings`.
+- Fix: the native library links on macOS (the multimodal sources were
+  incomplete).
+
 ## 0.1.0
 
 - Initial public release

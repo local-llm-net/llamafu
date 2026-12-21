@@ -48,6 +48,12 @@ Smaller, well-described PRs are merged faster than large multi-purpose ones.
 - Platform-specific bug reports
 - Real-world usage notes
 
+## Releasing
+
+1. Rename `## Unreleased` in [CHANGELOG.md](CHANGELOG.md) to the new version (`## X.Y.Z`, the heading style pub.dev shows) and bump `version` in `pubspec.yaml`.
+2. Tag the release commit `vX.Y.Z` and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`).
+3. The Release workflow creates a GitHub Release with that changelog section as its notes; if the section is missing, it fails and no release is made. Publishing to pub.dev (`dart pub publish`) is still a manual step.
+
 ## Code of conduct
 
 - Be respectful and constructive.
