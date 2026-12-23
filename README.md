@@ -56,7 +56,7 @@ package.
 - Configurable context size and threading
 
 **Platform Support**
-- Android (API 21+) and iOS (12.0+)
+- Android (API 21+) and iOS (13.0+) — see [Supported versions](docs/SUPPORT.md)
 - Optimized native code via FFI
 - Optional GPU offload (`useGpu: true`; Metal on iOS)
 
