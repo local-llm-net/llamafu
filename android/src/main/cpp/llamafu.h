@@ -142,6 +142,13 @@ typedef struct {
     const char* grammar_root;
 } LlamafuInferParams;
 
+// Grammar for llamafu_complete_with_grammar(_stream). Its layout matches the
+// Dart LlamafuGrammarParams struct; pass a pointer to it as grammar_params.
+typedef struct {
+    const char* grammar_str;          // GBNF grammar; NULL = unconstrained
+    const char* grammar_root;         // Start rule; NULL or "" = "root"
+} LlamafuGrammarParams;                // (llama.cpp requires a "root" rule either way)
+
 // Batch for efficient processing
 typedef struct {
     LlamafuToken* tokens;             // Tokens to process
@@ -465,6 +472,7 @@ LlamafuContextParams llamafu_context_default_params(void);
 
 // Model loading and management
 LlamafuError llamafu_model_load(const char* path, LlamafuModelParams params, Llamafu* out_model);
+LlamafuError llamafu_init(LlamafuModelParams* params, Llamafu* out_llamafu);
 LlamafuError llamafu_init_context(Llamafu model, LlamafuContextParams params);
 void llamafu_free(Llamafu llamafu);
 
@@ -712,6 +720,24 @@ LlamafuError llamafu_complete(
 LlamafuError llamafu_complete_stream(
     Llamafu llamafu,
     LlamafuInferParams* params,
+    LlamafuStreamCallback callback,
+    void* user_data
+);
+
+// Completion constrained by a GBNF grammar. grammar_params points to a
+// LlamafuGrammarParams. Returns LLAMAFU_ERROR_GRAMMAR_INIT_FAILED if the
+// grammar does not parse or its root rule is missing.
+LlamafuError llamafu_complete_with_grammar(
+    Llamafu llamafu,
+    LlamafuInferParams* params,
+    void* grammar_params,
+    char** out_result
+);
+
+LlamafuError llamafu_complete_with_grammar_stream(
+    Llamafu llamafu,
+    LlamafuInferParams* params,
+    void* grammar_params,
     LlamafuStreamCallback callback,
     void* user_data
 );

@@ -77,12 +77,41 @@ static bool validate_float_param(float value, float min_val, float max_val) {
 // Forward declarations
 static LlamafuError initialize_clip_context(Llamafu llamafu, const char* mmproj_path);
 
-// Helper to build a sampler chain from inference parameters
+// Helper to build a sampler chain from inference parameters.
+// When grammar_str is set, a GBNF grammar sampler goes first, so every later
+// stage only sees tokens the grammar allows. Returns nullptr if the grammar
+// does not parse (or its root rule is missing); *grammar_failed then says so.
 static llama_sampler* build_sampler_chain(float temperature, int32_t top_k, float top_p,
-                                          float repeat_penalty, uint32_t seed) {
+                                          float repeat_penalty, uint32_t seed,
+                                          const llama_vocab* vocab = nullptr,
+                                          const char* grammar_str = nullptr,
+                                          const char* grammar_root = nullptr,
+                                          bool* grammar_failed = nullptr) {
+    (void)repeat_penalty;
+    if (grammar_failed) {
+        *grammar_failed = false;
+    }
+
     auto sparams = llama_sampler_chain_default_params();
     sparams.no_perf = true;
     llama_sampler* smpl = llama_sampler_chain_init(sparams);
+    if (!smpl) {
+        return nullptr;
+    }
+
+    // Grammar constraint (applied first)
+    if (vocab && grammar_str && grammar_str[0] != '\0') {
+        const char* root = (grammar_root && grammar_root[0] != '\0') ? grammar_root : "root";
+        llama_sampler* grammar = llama_sampler_init_grammar(vocab, grammar_str, root);
+        if (!grammar) {
+            llama_sampler_free(smpl);
+            if (grammar_failed) {
+                *grammar_failed = true;
+            }
+            return nullptr;
+        }
+        llama_sampler_chain_add(smpl, grammar);
+    }
 
     // Add filtering samplers (applied in order)
     if (top_k > 0 && top_k < 100) {
@@ -182,7 +211,10 @@ LlamafuError llamafu_init(LlamafuModelParams* params, Llamafu* out_llamafu) {
     }
 }
 
-LlamafuError llamafu_complete(Llamafu llamafu, LlamafuInferParams* params, char** out_result) {
+// Shared by llamafu_complete and llamafu_complete_with_grammar. grammar may be
+// nullptr (or have a NULL grammar_str) for unconstrained completion.
+static LlamafuError complete_impl(Llamafu llamafu, LlamafuInferParams* params,
+                                  const LlamafuGrammarParams* grammar, char** out_result) {
     if (!llamafu || !params || !out_result) {
         return LLAMAFU_ERROR_INVALID_PARAM;
     }
@@ -237,9 +269,13 @@ LlamafuError llamafu_complete(Llamafu llamafu, LlamafuInferParams* params, char*
         float repeat_penalty = params->repeat_penalty > 0.0f ? params->repeat_penalty : 1.1f;
         uint32_t seed = params->seed > 0 ? params->seed : 42;
 
-        llama_sampler* smpl = build_sampler_chain(temperature, top_k, top_p, repeat_penalty, seed);
+        bool grammar_failed = false;
+        llama_sampler* smpl = build_sampler_chain(
+            temperature, top_k, top_p, repeat_penalty, seed, vocab,
+            grammar ? grammar->grammar_str : nullptr,
+            grammar ? grammar->grammar_root : nullptr, &grammar_failed);
         if (!smpl) {
-            return LLAMAFU_ERROR_OUT_OF_MEMORY;
+            return grammar_failed ? LLAMAFU_ERROR_GRAMMAR_INIT_FAILED : LLAMAFU_ERROR_OUT_OF_MEMORY;
         }
 
         // Generate tokens
@@ -269,8 +305,8 @@ LlamafuError llamafu_complete(Llamafu llamafu, LlamafuInferParams* params, char*
                 result.append(buf, n_chars);
             }
 
-            // Accept the token to update sampler state
-            llama_sampler_accept(smpl, new_token);
+            // llama_sampler_sample() has already accepted new_token. Accepting
+            // it again would advance a grammar sampler twice.
 
             // Check context overflow
             if (n_cur >= n_ctx - 1) {
@@ -302,14 +338,18 @@ LlamafuError llamafu_complete(Llamafu llamafu, LlamafuInferParams* params, char*
     }
 }
 
+LlamafuError llamafu_complete(Llamafu llamafu, LlamafuInferParams* params, char** out_result) {
+    return complete_impl(llamafu, params, nullptr, out_result);
+}
+
 LlamafuError llamafu_complete_with_grammar(Llamafu llamafu, LlamafuInferParams* params,
                                      void* grammar_params, char** out_result) {
     if (!llamafu || !params || !grammar_params || !out_result) {
         return LLAMAFU_ERROR_INVALID_PARAM;
     }
 
-    // For now, fall back to regular completion (grammar support can be added later)
-    return llamafu_complete(llamafu, params, out_result);
+    return complete_impl(llamafu, params, static_cast<const LlamafuGrammarParams*>(grammar_params),
+                         out_result);
 }
 
 LlamafuError llamafu_multimodal_complete(Llamafu llamafu, LlamafuMultimodalInferParams* params, char** out_result) {
@@ -3762,9 +3802,11 @@ void llamafu_kv_cache_seq_keep(Llamafu llamafu, int32_t seq_id) {
 // Streaming Completion
 // =============================================================================
 
-LlamafuError llamafu_complete_stream(
+// Shared by llamafu_complete_stream and llamafu_complete_with_grammar_stream.
+static LlamafuError complete_stream_impl(
     Llamafu llamafu,
     LlamafuInferParams* params,
+    const LlamafuGrammarParams* grammar,
     LlamafuStreamCallback callback,
     void* user_data
 ) {
@@ -3808,9 +3850,13 @@ LlamafuError llamafu_complete_stream(
         float repeat_penalty = params->repeat_penalty > 0.0f ? params->repeat_penalty : 1.1f;
         uint32_t seed = params->seed > 0 ? params->seed : 42;
 
-        llama_sampler* smpl = build_sampler_chain(temperature, top_k, top_p, repeat_penalty, seed);
+        bool grammar_failed = false;
+        llama_sampler* smpl = build_sampler_chain(
+            temperature, top_k, top_p, repeat_penalty, seed, vocab,
+            grammar ? grammar->grammar_str : nullptr,
+            grammar ? grammar->grammar_root : nullptr, &grammar_failed);
         if (!smpl) {
-            return LLAMAFU_ERROR_OUT_OF_MEMORY;
+            return grammar_failed ? LLAMAFU_ERROR_GRAMMAR_INIT_FAILED : LLAMAFU_ERROR_OUT_OF_MEMORY;
         }
 
         // Generate tokens with streaming
@@ -3845,8 +3891,8 @@ LlamafuError llamafu_complete_stream(
             // Note: Dart copies the string data via toDartString()
             callback(piece, user_data);
 
-            // Accept the token to update sampler state
-            llama_sampler_accept(smpl, new_token);
+            // llama_sampler_sample() has already accepted new_token. Accepting
+            // it again would advance a grammar sampler twice.
 
             // Check context overflow
             if (n_cur >= n_ctx - 1) {
@@ -3870,6 +3916,15 @@ LlamafuError llamafu_complete_stream(
     }
 }
 
+LlamafuError llamafu_complete_stream(
+    Llamafu llamafu,
+    LlamafuInferParams* params,
+    LlamafuStreamCallback callback,
+    void* user_data
+) {
+    return complete_stream_impl(llamafu, params, nullptr, callback, user_data);
+}
+
 LlamafuError llamafu_complete_with_grammar_stream(
     Llamafu llamafu,
     LlamafuInferParams* params,
@@ -3877,9 +3932,12 @@ LlamafuError llamafu_complete_with_grammar_stream(
     LlamafuStreamCallback callback,
     void* user_data
 ) {
-    // For now, just use the non-grammar streaming
-    // TODO: Add proper grammar support
-    return llamafu_complete_stream(llamafu, params, callback, user_data);
+    if (!grammar_params) {
+        return LLAMAFU_ERROR_INVALID_PARAM;
+    }
+    return complete_stream_impl(llamafu, params,
+                                static_cast<const LlamafuGrammarParams*>(grammar_params),
+                                callback, user_data);
 }
 
 LlamafuError llamafu_multimodal_complete_stream(
