@@ -311,6 +311,32 @@ if(BUILD_TESTING)
     add_executable(llamafu_test_sizes test/native/test_sizes.cpp)
     target_include_directories(llamafu_test_sizes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/android/src/main/cpp)
     add_test(NAME llamafu_test_sizes COMMAND llamafu_test_sizes)
+
+    # GoogleTest suite in test/native/test_llamafu_native.cpp. Built only when
+    # GoogleTest is installed (apt: libgtest-dev, brew: googletest), so a
+    # plain library build needs no test framework.
+    # Set LLAMAFU_REQUIRE_GTEST=ON to fail configuration instead of skipping.
+    option(LLAMAFU_REQUIRE_GTEST "Fail if GoogleTest is not found" OFF)
+    if(LLAMAFU_REQUIRE_GTEST)
+        find_package(GTest REQUIRED)
+    else()
+        find_package(GTest QUIET)
+    endif()
+    if(GTest_FOUND)
+        add_executable(llamafu_native_tests test/native/test_llamafu_native.cpp)
+        target_include_directories(llamafu_native_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/android/src/main/cpp)
+        target_link_libraries(llamafu_native_tests PRIVATE
+            llamafu_native GTest::gtest_main)
+        # gtest_discover_tests would register one ctest entry per TEST_F; a
+        # single entry keeps the suite's working directory (it writes a mock
+        # model file into it) and output in one place.
+        add_test(NAME llamafu_native_tests COMMAND llamafu_native_tests)
+        set_tests_properties(llamafu_native_tests PROPERTIES LABELS "unit;native")
+        message(STATUS "GoogleTest found: building llamafu_native_tests")
+    else()
+        message(STATUS "GoogleTest not found: skipping llamafu_native_tests")
+    endif()
 endif()
 
 # Install headers
