@@ -62,7 +62,7 @@ class ChatConfig {
   /// System prompt to set assistant behavior.
   final String? systemPrompt;
 
-  /// Maximum messages to keep in history.
+  /// Maximum messages to keep in history. Chat requires at least one.
   final int maxHistory;
 
   /// Maximum tokens to generate per response.
@@ -145,6 +145,10 @@ class Chat {
 
   /// Create a new chat session.
   Chat(this._llamafu, {this.config = const ChatConfig()}) {
+    if (config.maxHistory < 1) {
+      throw ArgumentError.value(
+          config.maxHistory, 'maxHistory', 'Must be at least one');
+    }
     if (config.systemPrompt != null) {
       _history.add(ChatMessage.system(config.systemPrompt!));
     }
@@ -164,70 +168,55 @@ class Chat {
   /// The message is added to history, sent to the model with context,
   /// and the response is added to history before being returned.
   Future<String> send(String message) async {
-    // Add user message
-    _history.add(ChatMessage.user(message));
-
-    // Build prompt with history
-    final prompt = _buildPrompt();
-
-    // Generate response
-    final response = await _llamafu.complete(
-      prompt: prompt,
-      maxTokens: config.maxTokens,
-      temperature: config.temperature,
-      topK: config.topK,
-      topP: config.topP,
-      repeatPenalty: config.repeatPenalty,
-    );
-
-    // Add assistant response
-    _history.add(ChatMessage.assistant(response));
-
-    // Trim history if needed
-    _trimHistory();
-
-    return response;
+    final ChatMessage pending = ChatMessage.user(message);
+    _history.add(pending);
+    try {
+      final String response = await _llamafu.complete(
+        prompt: _buildPrompt(),
+        maxTokens: config.maxTokens,
+        temperature: config.temperature,
+        topK: config.topK,
+        topP: config.topP,
+        repeatPenalty: config.repeatPenalty,
+      );
+      _history.add(ChatMessage.assistant(response));
+      _trimHistory();
+      return response;
+    } catch (_) {
+      _history.remove(pending);
+      rethrow;
+    }
   }
 
-  /// Send a message and stream the response.
+  /// Send a message when listened to and stream the response.
   ///
-  /// Returns a stream of tokens as they are generated.
-  /// The complete response is added to history when done.
-  Stream<String> sendStream(String message) {
-    final controller = StreamController<String>();
-    final buffer = StringBuffer();
-
-    // Add user message
-    _history.add(ChatMessage.user(message));
-
-    // Build prompt
-    final prompt = _buildPrompt();
-
-    // Start streaming
-    _llamafu
-        .completeStream(
-      prompt: prompt,
-      maxTokens: config.maxTokens,
-      temperature: config.temperature,
-    )
-        .listen(
-      (token) {
+  /// Errors and cancellation discard the pending turn, including partial text.
+  Stream<String> sendStream(String message) async* {
+    final ChatMessage pending = ChatMessage.user(message);
+    final StringBuffer buffer = StringBuffer();
+    _history.add(pending);
+    bool completed = false;
+    try {
+      final Stream<String> tokens = _llamafu.completeStream(
+        prompt: _buildPrompt(),
+        maxTokens: config.maxTokens,
+        temperature: config.temperature,
+        topK: config.topK,
+        topP: config.topP,
+        repeatPenalty: config.repeatPenalty,
+      );
+      await for (final String token in tokens) {
         buffer.write(token);
-        controller.add(token);
-      },
-      onDone: () {
-        // Add complete response to history
-        _history.add(ChatMessage.assistant(buffer.toString()));
-        _trimHistory();
-        controller.close();
-      },
-      onError: (e) {
-        controller.addError(e);
-        controller.close();
-      },
-    );
-
-    return controller.stream;
+        yield token;
+      }
+      _history.add(ChatMessage.assistant(buffer.toString()));
+      _trimHistory();
+      completed = true;
+    } finally {
+      if (!completed) {
+        _history.remove(pending);
+      }
+    }
   }
 
   /// Clear conversation history.

@@ -802,6 +802,9 @@ class Llamafu {
     required String prompt,
     int maxTokens = 128,
     double temperature = 0.8,
+    int topK = 40,
+    double topP = 0.95,
+    double repeatPenalty = 1.1,
   }) async {
     // Input validation
     if (!_isValidPrompt(prompt)) {
@@ -820,10 +823,13 @@ class Llamafu {
     }
 
     // Allocate and initialize inference parameters
-    final inferParams = malloc<LlamafuInferParams>();
+    final inferParams = calloc<LlamafuInferParams>();
     inferParams.ref.prompt = prompt.toNativeUtf8();
     inferParams.ref.max_tokens = maxTokens;
     inferParams.ref.temperature = temperature;
+    inferParams.ref.top_k = topK;
+    inferParams.ref.top_p = topP;
+    inferParams.ref.repeat_penalty = repeatPenalty;
 
     // Allocate output result
     final outResult = malloc<Pointer<Utf8>>();
@@ -833,7 +839,8 @@ class Llamafu {
         _bindings.llamafuComplete(_llamafuInstance, inferParams, outResult);
 
     // Free inference parameters
-    malloc.free(inferParams);
+    malloc.free(inferParams.ref.prompt);
+    calloc.free(inferParams);
 
     if (result != 0) {
       malloc.free(outResult);
@@ -861,6 +868,9 @@ class Llamafu {
     required String prompt,
     int maxTokens = 128,
     double temperature = 0.8,
+    int topK = 40,
+    double topP = 0.95,
+    double repeatPenalty = 1.1,
   }) {
     // Input validation
     if (!_isValidPrompt(prompt)) {
@@ -885,6 +895,9 @@ class Llamafu {
       prompt: prompt,
       maxTokens: maxTokens,
       temperature: temperature,
+      topK: topK,
+      topP: topP,
+      repeatPenalty: repeatPenalty,
       controller: controller,
     );
 
@@ -895,13 +908,19 @@ class Llamafu {
     required String prompt,
     required int maxTokens,
     required double temperature,
+    required int topK,
+    required double topP,
+    required double repeatPenalty,
     required StreamController<String> controller,
   }) async {
     // Allocate and initialize inference parameters
-    final inferParams = malloc<LlamafuInferParams>();
+    final inferParams = calloc<LlamafuInferParams>();
     inferParams.ref.prompt = prompt.toNativeUtf8();
     inferParams.ref.max_tokens = maxTokens;
     inferParams.ref.temperature = temperature;
+    inferParams.ref.top_k = topK;
+    inferParams.ref.top_p = topP;
+    inferParams.ref.repeat_penalty = repeatPenalty;
 
     // Create a native callable for the streaming callback
     late final NativeCallable<LlamafuStreamCallbackC> nativeCallback;
@@ -934,7 +953,7 @@ class Llamafu {
     } finally {
       // Clean up
       malloc.free(inferParams.ref.prompt);
-      malloc.free(inferParams);
+      calloc.free(inferParams);
       nativeCallback.close();
       await controller.close();
     }
@@ -959,7 +978,7 @@ class Llamafu {
     double temperature = 0.8,
   }) async {
     // Allocate and initialize inference parameters
-    final inferParams = malloc<LlamafuInferParams>();
+    final inferParams = calloc<LlamafuInferParams>();
     inferParams.ref.prompt = prompt.toNativeUtf8();
     inferParams.ref.max_tokens = maxTokens;
     inferParams.ref.temperature = temperature;
@@ -977,7 +996,7 @@ class Llamafu {
         _llamafuInstance, inferParams, grammarParams, outResult);
 
     // Free inference parameters
-    malloc.free(inferParams);
+    calloc.free(inferParams);
 
     // Free grammar parameters
     if (grammarStr != null) malloc.free(grammarParams.ref.grammar_str);
@@ -1055,7 +1074,7 @@ class Llamafu {
     required StreamController<String> controller,
   }) async {
     // Allocate and initialize inference parameters
-    final inferParams = malloc<LlamafuInferParams>();
+    final inferParams = calloc<LlamafuInferParams>();
     inferParams.ref.prompt = prompt.toNativeUtf8();
     inferParams.ref.max_tokens = maxTokens;
     inferParams.ref.temperature = temperature;
@@ -1098,7 +1117,7 @@ class Llamafu {
     } finally {
       // Clean up
       malloc.free(inferParams.ref.prompt);
-      malloc.free(inferParams);
+      calloc.free(inferParams);
       if (grammarStr != null) malloc.free(grammarParams.ref.grammar_str);
       if (grammarRoot != null) malloc.free(grammarParams.ref.grammar_root);
       malloc.free(grammarParams);
