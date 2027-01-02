@@ -253,7 +253,7 @@ jobs:
     # the whole history on schedule. `base: main, head: HEAD` failed on main
     # because both resolve to the same commit.
     - name: Check for hardcoded secrets
-      uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+      uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
       with:
         path: ./
 
