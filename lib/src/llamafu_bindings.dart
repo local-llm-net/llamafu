@@ -83,6 +83,51 @@ final class LlamafuInferParams extends Struct {
 
   @Float()
   external double temperature;
+
+  @Int32()
+  external int top_k;
+
+  @Float()
+  external double top_p;
+
+  @Float()
+  external double min_p;
+
+  @Float()
+  external double typical_p;
+
+  @Float()
+  external double repeat_penalty;
+
+  @Int32()
+  external int repeat_last_n;
+
+  @Float()
+  external double frequency_penalty;
+
+  @Float()
+  external double presence_penalty;
+
+  @Bool()
+  external bool penalize_nl;
+
+  @Bool()
+  external bool ignore_eos;
+
+  @Int32()
+  external int mirostat;
+
+  @Float()
+  external double mirostat_tau;
+
+  @Float()
+  external double mirostat_eta;
+
+  @Uint32()
+  external int seed;
+
+  external Pointer<Utf8> grammar_str;
+  external Pointer<Utf8> grammar_root;
 }
 
 /// Constrained generation parameters structure

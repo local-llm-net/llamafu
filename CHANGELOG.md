@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Fix: `Chat` rejects `maxHistory` below 1 and removes the pending user message
+  when a turn fails. `sendStream` now uses the same sampling settings as
+  `send` (#20).
 - Fix: `llamafu_image_process` now returns one embedding per output token of
   the vision encoder (it used to allocate a single embedding), and reports the
   full length in `n_embeddings`.
