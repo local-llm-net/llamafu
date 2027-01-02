@@ -464,6 +464,9 @@ LlamafuModelParams llamafu_model_default_params(void);
 LlamafuContextParams llamafu_context_default_params(void);
 
 // Model loading and management
+// llamafu_init loads the model at params->model_path and creates its context
+// in one call; it is the entry point the Dart bindings use.
+LlamafuError llamafu_init(LlamafuModelParams* params, Llamafu* out_llamafu);
 LlamafuError llamafu_model_load(const char* path, LlamafuModelParams params, Llamafu* out_model);
 LlamafuError llamafu_init_context(Llamafu model, LlamafuContextParams params);
 void llamafu_free(Llamafu llamafu);

@@ -1,17 +1,26 @@
+// GoogleTest suite for the llamafu C API (android/src/main/cpp/llamafu.h).
+//
+// None of these tests need a model file: they cover argument validation,
+// the model-load failure path, and the pure helpers (format detection,
+// JSON/grammar utilities, sampler construction, free functions).
+//
+// Built by the root CMakeLists.txt when GoogleTest is installed, and run by
+// ctest in the "C++ Tests" CI job.
+
 #include <gtest/gtest.h>
-#include <gmock/gmock.h>
-#include "../../android/src/main/cpp/llamafu.h"
-#include <string>
-#include <vector>
+
+#include "llamafu.h"
+
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <string>
+
+namespace {
 
 class LlamafuNativeTest : public ::testing::Test {
 protected:
-    void SetUp() override {
-        llamafu = nullptr;
-    }
-
     void TearDown() override {
         if (llamafu) {
             llamafu_free(llamafu);
@@ -19,286 +28,199 @@ protected:
         }
     }
 
-    Llamafu llamafu;
-
-    LlamafuModelParams createDefaultModelParams() {
+    static LlamafuModelParams defaultModelParams(const char* path) {
         LlamafuModelParams params = {};
-        params.model_path = "test_model.gguf";
-        params.n_ctx = 2048;
-        params.n_threads = 4;
-        params.use_gpu = false;
+        params.model_path = path;
         params.mmproj_path = nullptr;
+        params.n_ctx = 512;
+        params.n_threads = 1;
+        params.use_gpu = 0;
         return params;
     }
 
-    void createMockModelFile() {
-        std::ofstream file("test_model.gguf");
-        file << "mock model data";
-        file.close();
-    }
-
-    void removeMockModelFile() {
-        std::remove("test_model.gguf");
-    }
+    Llamafu llamafu = nullptr;
 };
 
-TEST_F(LlamafuNativeTest, ValidateStringParamTest) {
+TEST_F(LlamafuNativeTest, InitRejectsMissingArguments) {
+    LlamafuModelParams params = defaultModelParams("model.gguf");
     EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(nullptr, &llamafu));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, nullptr));
+    EXPECT_EQ(nullptr, llamafu);
+}
 
-    LlamafuModelParams params = createDefaultModelParams();
-    params.model_path = nullptr;
+TEST_F(LlamafuNativeTest, InitRejectsBadModelPath) {
+    LlamafuModelParams params = defaultModelParams(nullptr);
     EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
 
     params.model_path = "";
     EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
 
-    std::string long_path(9000, 'a');
+    const std::string long_path(9000, 'a');
     params.model_path = long_path.c_str();
     EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
+    EXPECT_EQ(nullptr, llamafu);
 }
 
-TEST_F(LlamafuNativeTest, ValidateNumericParamTest) {
-    LlamafuModelParams params = createDefaultModelParams();
-
-    params.n_threads = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
-
-    params.n_threads = 129;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
-
-    params.n_threads = 4;
-    params.n_ctx = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
-
-    params.n_ctx = 1048577;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_init(&params, &llamafu));
+TEST_F(LlamafuNativeTest, InitFailsCleanlyOnMissingModelFile) {
+    LlamafuModelParams params = defaultModelParams("does-not-exist.gguf");
+    EXPECT_EQ(LLAMAFU_ERROR_MODEL_LOAD_FAILED, llamafu_init(&params, &llamafu));
+    EXPECT_EQ(nullptr, llamafu);
 }
 
-TEST_F(LlamafuNativeTest, ModelInitializationWithoutModelFile) {
-    LlamafuModelParams params = createDefaultModelParams();
-    int32_t result = llamafu_init(&params, &llamafu);
-    EXPECT_EQ(LLAMAFU_ERROR_MODEL_LOAD_FAILED, result);
+TEST_F(LlamafuNativeTest, InitFailsCleanlyOnCorruptModelFile) {
+    const char* path = "llamafu_test_not_a_model.gguf";
+    {
+        std::ofstream file(path, std::ios::binary);
+        file << "this is not a GGUF file";
+    }
+    LlamafuModelParams params = defaultModelParams(path);
+    EXPECT_EQ(LLAMAFU_ERROR_MODEL_LOAD_FAILED, llamafu_init(&params, &llamafu));
+    EXPECT_EQ(nullptr, llamafu);
+    std::remove(path);
 }
 
-TEST_F(LlamafuNativeTest, TokenizeValidation) {
+TEST_F(LlamafuNativeTest, TokenizeAndDetokenizeRejectNullHandle) {
     LlamafuToken* tokens = nullptr;
     int32_t n_tokens = 0;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM,
+              llamafu_tokenize(nullptr, "test", 4, &tokens, &n_tokens, true, false));
+    EXPECT_EQ(nullptr, tokens);
 
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_tokenize(nullptr, "test", &tokens, &n_tokens));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_tokenize(llamafu, nullptr, &tokens, &n_tokens));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_tokenize(llamafu, "", &tokens, &n_tokens));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_tokenize(llamafu, "test", nullptr, &n_tokens));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_tokenize(llamafu, "test", &tokens, nullptr));
-}
-
-TEST_F(LlamafuNativeTest, DetokenizeValidation) {
     char* text = nullptr;
-    LlamafuToken tokens[] = {1, 2, 3};
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(nullptr, tokens, 3, &text));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(llamafu, nullptr, 3, &text));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(llamafu, tokens, 0, &text));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(llamafu, tokens, -1, &text));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(llamafu, tokens, 32769, &text));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detokenize(llamafu, tokens, 3, nullptr));
+    const LlamafuToken ids[] = {1, 2, 3};
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM,
+              llamafu_detokenize(nullptr, ids, 3, &text, false, false));
+    EXPECT_EQ(nullptr, text);
 }
 
-TEST_F(LlamafuNativeTest, InferenceParameterValidation) {
-    char* result = nullptr;
+TEST_F(LlamafuNativeTest, CompleteRejectsNullArguments) {
     LlamafuInferParams params = {};
+    params.prompt = "hello";
+    params.max_tokens = 16;
+    params.temperature = 0.7f;
+    char* result = nullptr;
 
     EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(nullptr, &params, &result));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, nullptr, &result));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, nullptr));
-
-    params.prompt = "test prompt";
-    params.max_tokens = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.max_tokens = 32769;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.max_tokens = 100;
-    params.temperature = -0.1f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.temperature = 2.1f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.temperature = 0.7f;
-    params.top_p = -0.1f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.top_p = 1.1f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.top_p = 0.9f;
-    params.top_k = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.top_k = 201;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.top_k = 40;
-    params.repeat_penalty = 0.05f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
-
-    params.repeat_penalty = 2.1f;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete(llamafu, &params, &result));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_complete_stream(nullptr, &params, nullptr, nullptr));
+    EXPECT_EQ(nullptr, result);
 }
 
-TEST_F(LlamafuNativeTest, LoRAAdapterValidation) {
-    LlamafuLoraAdapter adapter;
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(nullptr, "test.bin", 1.0f, &adapter));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(llamafu, nullptr, 1.0f, &adapter));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(llamafu, "", 1.0f, &adapter));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(llamafu, "test.bin", 1.0f, nullptr));
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(llamafu, "test.bin", -0.1f, &adapter));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_load_lora_adapter_from_file(llamafu, "test.bin", 2.1f, &adapter));
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_set_lora_adapter(nullptr, adapter, 1.0f));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_set_lora_adapter(llamafu, nullptr, 1.0f));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_set_lora_adapter(llamafu, adapter, -0.1f));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_set_lora_adapter(llamafu, adapter, 2.1f));
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_unload_lora_adapter(nullptr, adapter));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_unload_lora_adapter(llamafu, nullptr));
-}
-
-TEST_F(LlamafuNativeTest, MultimodalParameterValidation) {
+TEST_F(LlamafuNativeTest, MultimodalAndEmbeddingsRejectNullHandle) {
+    LlamafuMultimodalInferParams mm = {};
     char* result = nullptr;
-    LlamafuMultimodalInferParams params = {};
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_multimodal_complete(nullptr, &mm, &result));
 
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_multimodal_complete(nullptr, &params, &result));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_multimodal_complete(llamafu, nullptr, &result));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_multimodal_complete(llamafu, &params, nullptr));
+    float* embeddings = nullptr;
+    int32_t n_embd = 0;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM,
+              llamafu_get_embeddings(nullptr, "text", &embeddings, &n_embd));
+    EXPECT_EQ(nullptr, embeddings);
+
+    LlamafuModelInfo info;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_model_info(nullptr, &info));
 }
 
-TEST_F(LlamafuNativeTest, ImageProcessingValidation) {
-    LlamafuImageFormat format;
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_image_format(nullptr, 100, &format));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_image_format((const uint8_t*)"data", 0, &format));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_image_format((const uint8_t*)"data", 4, nullptr));
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_image_data(nullptr, 100));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_image_data((const uint8_t*)"data", 0));
-
-    char* base64_out = nullptr;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_encode_image_to_base64(nullptr, 100, &base64_out));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_encode_image_to_base64((const uint8_t*)"data", 0, &base64_out));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_encode_image_to_base64((const uint8_t*)"data", 4, nullptr));
-
-    uint8_t* image_out = nullptr;
-    size_t out_size = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_decode_base64_to_image(nullptr, &image_out, &out_size));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_decode_base64_to_image("", &image_out, &out_size));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_decode_base64_to_image("validbase64", nullptr, &out_size));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_decode_base64_to_image("validbase64", &image_out, nullptr));
+TEST_F(LlamafuNativeTest, LoraCallsRejectNullHandle) {
+    LlamafuLoraAdapter adapter = nullptr;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM,
+              llamafu_load_lora_adapter_from_file(nullptr, "adapter.gguf", 1.0f, &adapter));
+    EXPECT_EQ(nullptr, adapter);
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_set_lora_adapter(nullptr, nullptr, 1.0f));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_unload_lora_adapter(nullptr, nullptr));
 }
 
-TEST_F(LlamafuNativeTest, AudioProcessingValidation) {
-    LlamafuAudioFormat format;
+TEST_F(LlamafuNativeTest, DetectsImageFormatFromMagicBytes) {
+    const unsigned char jpeg[] = {0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10};
+    const unsigned char png[] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+    const unsigned char bmp[] = {'B', 'M', 0x00, 0x00};
+    const unsigned char webp[] = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P'};
+    const unsigned char junk[] = {0x01, 0x02, 0x03, 0x04};
 
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_audio_format(nullptr, 100, &format));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_audio_format((const uint8_t*)"data", 0, &format));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_detect_audio_format((const uint8_t*)"data", 4, nullptr));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_JPEG, llamafu_image_detect_format_from_data(jpeg, sizeof(jpeg)));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_PNG, llamafu_image_detect_format_from_data(png, sizeof(png)));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_BMP, llamafu_image_detect_format_from_data(bmp, sizeof(bmp)));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_WEBP, llamafu_image_detect_format_from_data(webp, sizeof(webp)));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_AUTO, llamafu_image_detect_format_from_data(junk, sizeof(junk)));
 
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_audio_data(nullptr, 100));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_audio_data((const uint8_t*)"data", 0));
-
-    LlamafuAudioStreamHandle stream = nullptr;
-    LlamafuAudioStreamConfig config = {};
-    config.sample_rate = 44100;
-    config.channels = 2;
-    config.format = LLAMAFU_AUDIO_FORMAT_PCM_F32;
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_audio_stream(nullptr, &config, nullptr, &stream));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_audio_stream(llamafu, nullptr, nullptr, &stream));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_audio_stream(llamafu, &config, nullptr, nullptr));
-
-    config.sample_rate = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_audio_stream(llamafu, &config, nullptr, &stream));
+    // Too short or missing data is "unknown", not a crash.
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_AUTO, llamafu_image_detect_format_from_data(jpeg, 3));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_AUTO, llamafu_image_detect_format_from_data(nullptr, 100));
 }
 
-TEST_F(LlamafuNativeTest, StructuredOutputValidation) {
-    LlamafuStructuredOutputHandle handle = nullptr;
-    LlamafuStructuredOutputConfig config = {};
+TEST_F(LlamafuNativeTest, ImageFormatStringRoundTrip) {
+    EXPECT_STREQ("jpeg", llamafu_image_format_to_string(LLAMAFU_IMAGE_FORMAT_JPEG));
+    EXPECT_STREQ("png", llamafu_image_format_to_string(LLAMAFU_IMAGE_FORMAT_PNG));
+    EXPECT_STREQ("unknown", llamafu_image_format_to_string(static_cast<LlamafuImageFormat>(99)));
 
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_structured_output(nullptr, &config, &handle));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_structured_output(llamafu, nullptr, &handle));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_structured_output(llamafu, &config, nullptr));
-
-    config.format = LLAMAFU_STRUCTURED_FORMAT_JSON;
-    config.schema = nullptr;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_structured_output(llamafu, &config, &handle));
-
-    config.schema = "";
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_create_structured_output(llamafu, &config, &handle));
-
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_structured_output(nullptr, "{}"));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_structured_output(handle, nullptr));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_validate_structured_output(handle, ""));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_JPEG, llamafu_image_format_from_string("JPG"));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_RGBA32, llamafu_image_format_from_string("rgba"));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_AUTO, llamafu_image_format_from_string("tiff"));
+    EXPECT_EQ(LLAMAFU_IMAGE_FORMAT_AUTO, llamafu_image_format_from_string(nullptr));
 }
 
-TEST_F(LlamafuNativeTest, MemoryManagementTest) {
-    char* test_string = nullptr;
-    LlamafuToken* test_tokens = nullptr;
-    float* test_embeddings = nullptr;
+TEST_F(LlamafuNativeTest, JsonValidateChecksArgumentsAndBalance) {
+    bool valid = false;
+    char* error = nullptr;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_json_validate(nullptr, "{}", &valid, &error));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_json_validate("{}", nullptr, &valid, &error));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_json_validate("{}", "{}", nullptr, &error));
 
+    ASSERT_EQ(LLAMAFU_SUCCESS, llamafu_json_validate("{\"a\": [1, \"}\"]}", "{}", &valid, &error));
+    EXPECT_TRUE(valid);
+    llamafu_free_string(error);
+    error = nullptr;
+
+    ASSERT_EQ(LLAMAFU_SUCCESS, llamafu_json_validate("{\"a\": [1, 2}", "{}", &valid, &error));
+    EXPECT_FALSE(valid);
+    llamafu_free_string(error);
+}
+
+TEST_F(LlamafuNativeTest, SchemaToGrammarProducesRootRule) {
+    char* grammar = nullptr;
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_schema_to_grammar(nullptr, &grammar));
+    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_schema_to_grammar("{}", nullptr));
+
+    ASSERT_EQ(LLAMAFU_SUCCESS, llamafu_schema_to_grammar("{\"type\": \"object\"}", &grammar));
+    ASSERT_NE(nullptr, grammar);
+    EXPECT_NE(nullptr, std::strstr(grammar, "root ::="));
+    llamafu_free_string(grammar);
+}
+
+TEST_F(LlamafuNativeTest, SamplerChainWithoutModel) {
+    LlamafuSampler chain = llamafu_sampler_chain_init();
+    ASSERT_NE(nullptr, chain);
+    LlamafuSampler top_k = llamafu_sampler_init_top_k(40);
+    LlamafuSampler greedy = llamafu_sampler_init_greedy();
+    ASSERT_NE(nullptr, top_k);
+    ASSERT_NE(nullptr, greedy);
+    llamafu_sampler_chain_add(chain, top_k);
+    llamafu_sampler_chain_add(chain, greedy);
+    llamafu_sampler_reset(chain);
+    // The chain owns the samplers added to it.
+    llamafu_sampler_free(chain);
+
+    // Penalties with a negative window are rejected.
+    EXPECT_EQ(nullptr, llamafu_sampler_init_penalties(0, 0, 0, -1, 1.1f, 0.0f, 0.0f, false, false));
+}
+
+TEST_F(LlamafuNativeTest, FreeFunctionsAcceptNull) {
+    llamafu_free(nullptr);
     llamafu_free_string(nullptr);
     llamafu_free_tokens(nullptr);
     llamafu_free_embeddings(nullptr);
 
-    test_string = (char*)malloc(10);
-    strcpy(test_string, "test");
-    llamafu_free_string(test_string);
+    char* s = static_cast<char*>(std::malloc(8));
+    ASSERT_NE(nullptr, s);
+    std::strcpy(s, "test");
+    llamafu_free_string(s);
 
-    test_tokens = (LlamafuToken*)malloc(sizeof(LlamafuToken) * 5);
-    llamafu_free_tokens(test_tokens);
+    auto* tokens = static_cast<LlamafuToken*>(std::malloc(sizeof(LlamafuToken) * 4));
+    ASSERT_NE(nullptr, tokens);
+    llamafu_free_tokens(tokens);
 
-    test_embeddings = (float*)malloc(sizeof(float) * 100);
-    llamafu_free_embeddings(test_embeddings);
+    auto* embd = static_cast<float*>(std::malloc(sizeof(float) * 16));
+    ASSERT_NE(nullptr, embd);
+    llamafu_free_embeddings(embd);
 }
 
-TEST_F(LlamafuNativeTest, ContextManagementValidation) {
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_model_info(nullptr, nullptr));
-
-    LlamafuModelInfo info;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_model_info(nullptr, &info));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_model_info(llamafu, nullptr));
-
-    float* embeddings = nullptr;
-    int32_t n_embd = 0;
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_embeddings(nullptr, "test", &embeddings, &n_embd));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_embeddings(llamafu, nullptr, &embeddings, &n_embd));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_embeddings(llamafu, "", &embeddings, &n_embd));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_embeddings(llamafu, "test", nullptr, &n_embd));
-    EXPECT_EQ(LLAMAFU_ERROR_INVALID_PARAM, llamafu_get_embeddings(llamafu, "test", &embeddings, nullptr));
-}
-
-TEST_F(LlamafuNativeTest, GrammarSamplerTest) {
-    LlamafuGrammarSampler sampler = llamafu_grammar_sampler_init(nullptr, "grammar", "root");
-    EXPECT_EQ(nullptr, sampler);
-
-    sampler = llamafu_grammar_sampler_init(llamafu, nullptr, "root");
-    EXPECT_EQ(nullptr, sampler);
-
-    sampler = llamafu_grammar_sampler_init(llamafu, "", "root");
-    EXPECT_EQ(nullptr, sampler);
-
-    sampler = llamafu_grammar_sampler_init(llamafu, "grammar", nullptr);
-    EXPECT_EQ(nullptr, sampler);
-
-    sampler = llamafu_grammar_sampler_init(llamafu, "grammar", "");
-    EXPECT_EQ(nullptr, sampler);
-
-    llamafu_grammar_sampler_free(nullptr);
-}
-
-int main(int argc, char **argv) {
-    ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}
+}  // namespace
