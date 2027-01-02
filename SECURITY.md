@@ -31,8 +31,15 @@ This policy covers the source code in this repository. It does not cover:
 
 ## Supported versions
 
-This project is under active development. Security fixes are typically applied to the `main` branch and the most recent tagged release. Older versions may not receive backports unless specifically requested.
+| Version | Supported |
+| --- | --- |
+| Latest release (currently 0.1.x) and `main` | ✅ |
+| Older releases | ❌ |
+
+This project is under active development. Security fixes are typically applied to the `main` branch and the latest release. If you're running an older version, please update before reporting.
+
+The SDK and platform versions those releases support (Dart, Flutter, Android, iOS) are listed in [`docs/SUPPORT.md`](docs/SUPPORT.md).
 
 ## Out-of-scope research
 
-We don't operate a bug bounty program. Reports are appreciated, and credit is given for valid findings, but we don't offer monetary rewards at this time.
+We don't operate a bug bounty program. Reports are appreciated, and credit is given for valid findings, but please don't expect monetary compensation.
